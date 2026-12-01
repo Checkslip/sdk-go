@@ -49,7 +49,7 @@ func main() {
 		fmt.Println("เวลาโอน:", res.Slip.TransferredAt)
 		fmt.Println("บัญชีผู้รับ:", *res.Slip.Receiver.Account)
 	case checkslip.OutcomeNotFound:
-		fmt.Println("ธนาคารไม่มีรายการโอนของเลขอ้างอิงนี้")
+		fmt.Println("ไม่มีรายการที่ตรงกับสลิปนี้ ณ เวลาที่ถาม")
 	case checkslip.OutcomeDuplicate:
 		fmt.Println("เคยดึงข้อมูลแล้ว ครั้งแรกเมื่อ",
 			res.DuplicateOf.CheckedAt)
