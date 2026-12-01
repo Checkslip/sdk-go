@@ -13,7 +13,7 @@ const (
 	// OutcomeFound means the transfer was found in the banking system. This is
 	// the only outcome that uses a credit.
 	OutcomeFound Outcome = "FOUND"
-	// OutcomeNotFound means the bank has no transfer for this reference.
+	// OutcomeNotFound means no transfer matching this slip at the time of the lookup.
 	// Whether to accept the payment is your decision.
 	OutcomeNotFound Outcome = "NOT_FOUND"
 	// OutcomeDuplicate means this account already looked this transfer up
