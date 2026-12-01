@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.9.2](https://github.com/Checkslip/sdk-go/compare/v0.9.1...v0.9.2) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* release 0.9.2 for the NOT_FOUND wording ([7e9426c](https://github.com/Checkslip/sdk-go/commit/7e9426c841c00a7ce0e91b721825fcb2f38374a1))
+
 ## [0.9.1](https://github.com/Checkslip/sdk-go/compare/v0.9.0...v0.9.1) (2026-11-20)
 
 
