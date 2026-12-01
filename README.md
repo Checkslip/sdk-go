@@ -49,7 +49,7 @@ func main() {
 		fmt.Println("sent at:", res.Slip.TransferredAt)
 		fmt.Println("receiver account:", *res.Slip.Receiver.Account)
 	case checkslip.OutcomeNotFound:
-		fmt.Println("the bank has no transfer for this reference")
+		fmt.Println("no transfer matching this slip at the time of the lookup")
 	case checkslip.OutcomeDuplicate:
 		fmt.Println("looked up before, first at", res.DuplicateOf.CheckedAt)
 	}
