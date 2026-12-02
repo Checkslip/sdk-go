@@ -91,3 +91,30 @@ known to reject and fails if the gate stays quiet: a zero from a gate that was
 reading the wrong place means nothing. Point `--ref` at the **release branch** —
 the section about to be published is there, and a main checkout gates the
 previous release and reports a cheerful green.
+
+Two steps, not one. `--sync` proves the page and the changelog agree. It does
+not prove either is right: the same wrong sentence in both reads as a clean
+run, and that is not hypothetical, because an in-house version number no
+customer can see once sat in a changelog and a release body in perfect
+agreement. So run the wording gate on the text, then make the page match it.
+Neither step stands in for the other.
+
+## Work customers do not care about is `chore:` or `ci:`
+
+`quiet the example's linter` reached a release page under **Bug Fixes** because
+it was committed as `fix:`. Nothing is wrong with the sentence; it is simply
+not about the customer, and a release page is for them.
+
+The type decides the surface, so it is decided when the commit is written, not
+when the release is read:
+
+- `feat:` `fix:` `perf:` reach the changelog and the release page. Write them
+  for someone who uses the package and does not work on it.
+- `chore:` `ci:` `test:` `refactor:` do not, in js, go and rust. House work
+  belongs in these.
+- In **php** `chore:` is printed, under "Miscellaneous Chores", so house work
+  there goes in `ci:` or `test:` instead. The `commit-msg` hook knows this
+  difference and gates php's `chore:` subjects for that reason.
+
+A `BREAKING CHANGE:` footer reaches the page whatever the type is, so it is
+gated in every repository regardless.
