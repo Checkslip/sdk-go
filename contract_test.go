@@ -379,3 +379,135 @@ func TestCreditReasonAccountRestoredAndUnknown(t *testing.T) {
 		t.Errorf("CreditAccountRestored = %q, want ACCOUNT_RESTORED", CreditAccountRestored)
 	}
 }
+
+// TestWalletSlipDecodesWithoutABank: a wallet transfer has no bank, so the API
+// sends sender.bank as null. Kind says which field to read. Bank stays a struct
+// in this client, so a wallet leaves it as the zero value: check Kind first.
+func TestWalletSlipDecodesWithoutABank(t *testing.T) {
+	const body = `{"request_id":"r1","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00","slip":{` +
+		`"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:00+07:00","transferred_at_precision":"MINUTE",` +
+		`"amount":{"satang":5000,"currency":"THB"},"sender_note":"ค่าอาหาร",` +
+		`"sender":{"kind":"WALLET","bank":null,"wallet":{"code":"TRUEMONEY","name_th":null,"name_en":"TrueMoney Wallet"},` +
+		`"name_th":null,"name_en":null,"account":"7711","account_masked":"087-xxx-7711"},` +
+		`"receiver":{"kind":"BANK_ACCOUNT","bank":{"code":"GSB","bot_code":"030","name_th":null,"name_en":null},` +
+		`"name_th":null,"name_en":null,"account":null}}}`
+
+	var c SlipCheck
+	if err := json.Unmarshal([]byte(body), &c); err != nil {
+		t.Fatalf("a wallet slip must decode: %v", err)
+	}
+	s := c.Slip
+	if s == nil || s.Sender == nil {
+		t.Fatal("the full slip must be there on FOUND")
+	}
+	if s.Sender.Kind != PartyKindWallet {
+		t.Errorf("Kind = %q, want WALLET", s.Sender.Kind)
+	}
+	if s.Sender.Bank.Code != "" {
+		t.Errorf("a wallet has no bank, so Bank is the zero value; got code %q", s.Sender.Bank.Code)
+	}
+	if s.Sender.Wallet == nil || s.Sender.Wallet.Code != "TRUEMONEY" {
+		t.Errorf("Wallet = %+v, want code TRUEMONEY", s.Sender.Wallet)
+	}
+	if s.Sender.AccountMasked == nil || *s.Sender.AccountMasked != "087-xxx-7711" {
+		t.Errorf("AccountMasked = %v, want the wallet's phone number", s.Sender.AccountMasked)
+	}
+	if s.SenderNote == nil || *s.SenderNote != "ค่าอาหาร" {
+		t.Errorf("SenderNote = %v, want the payer's message", s.SenderNote)
+	}
+	if s.TransferredAtPrecision != TimePrecisionMinute {
+		t.Errorf("TransferredAtPrecision = %q, want MINUTE", s.TransferredAtPrecision)
+	}
+}
+
+// TestAWalletReceiverDecodesWithoutABank uses the document's own found_wallet
+// example: a wallet sent to a wallet, so the receiver carries kind WALLET and
+// no bank either. ReceiverKind gained WALLET in the same release.
+func TestAWalletReceiverDecodesWithoutABank(t *testing.T) {
+	const body = `{"request_id":"r1","code":"CHK-7K3M9-QX2HX","outcome":"FOUND",` +
+		`"checked_at":"2026-12-02T18:20:11+07:00","slip":{` +
+		`"trans_ref":"50058987249089","transferred_at":"2026-10-03T11:52:00+07:00",` +
+		`"transferred_at_precision":"MINUTE","amount":{"satang":100,"currency":"THB"},` +
+		`"sender":{"kind":"WALLET","bank":null,"wallet":{"code":"TRUEMONEY","name_th":"ทรูมันนี่ วอลเล็ท","name_en":"TrueMoney Wallet"},` +
+		`"name_th":null,"name_en":null,"account":"7711","account_masked":"087-xxx-7711"},` +
+		`"receiver":{"kind":"WALLET","bank":null,"wallet":{"code":"TRUEMONEY","name_th":"ทรูมันนี่ วอลเล็ท","name_en":"TrueMoney Wallet"},` +
+		`"name_th":null,"name_en":null,"account":"9754","account_masked":"097-xxx-9754"},` +
+		`"sender_note":"ค่าอาหาร"}}`
+
+	var c SlipCheck
+	if err := json.Unmarshal([]byte(body), &c); err != nil {
+		t.Fatalf("a wallet-to-wallet slip must decode: %v", err)
+	}
+	s := c.Slip
+	if s == nil || s.Receiver == nil {
+		t.Fatal("the full slip must be there on FOUND")
+	}
+	r := s.Receiver
+	if r.Kind != ReceiverWallet {
+		t.Errorf("Kind = %q, want WALLET", r.Kind)
+	}
+	if r.Bank != nil {
+		t.Errorf("a wallet receiver has no bank; got %+v", r.Bank)
+	}
+	if r.Wallet == nil || r.Wallet.Code != "TRUEMONEY" {
+		t.Errorf("Wallet = %+v, want code TRUEMONEY", r.Wallet)
+	}
+	if r.AccountMasked == nil || *r.AccountMasked != "097-xxx-9754" {
+		t.Errorf("AccountMasked = %v, want the wallet's phone number", r.AccountMasked)
+	}
+	// Both sides are wallets here, so neither carries a name.
+	if r.NameTH != nil || r.NameEN != nil {
+		t.Errorf("names = %v / %v, want both nil", r.NameTH, r.NameEN)
+	}
+}
+
+// TestWalletSummaryDecodesWithoutASenderBank: the history row of a wallet
+// lookup. This is reachable before any wallet lookup succeeds.
+func TestWalletSummaryDecodesWithoutASenderBank(t *testing.T) {
+	const body = `{"request_id":"r1","outcome":"DUPLICATE","checked_at":"2026-10-29T10:41:02+07:00","slip":{` +
+		`"trans_ref":"630210534087","kind":"WALLET","sender_bank":null,` +
+		`"sender_wallet":{"code":"TRUEMONEY","name_th":null,"name_en":"TrueMoney Wallet"}}}`
+
+	var c SlipCheck
+	if err := json.Unmarshal([]byte(body), &c); err != nil {
+		t.Fatalf("a wallet summary must decode: %v", err)
+	}
+	if c.Slip == nil || !c.Slip.IsSummary() {
+		t.Fatal("want a summary")
+	}
+	if c.Slip.Kind != PartyKindWallet {
+		t.Errorf("Kind = %q, want WALLET", c.Slip.Kind)
+	}
+	if c.Slip.SenderBank != nil {
+		t.Errorf("a wallet summary has no sender bank; got %+v", c.Slip.SenderBank)
+	}
+	if c.Slip.SenderWallet == nil || c.Slip.SenderWallet.Code != "TRUEMONEY" {
+		t.Errorf("SenderWallet = %+v, want code TRUEMONEY", c.Slip.SenderWallet)
+	}
+}
+
+// TestAnswerWithoutTheWalletFieldsStillDecodes: every field added for wallets
+// is optional here, although the document calls them required, because an
+// answer from before they existed never carries them.
+func TestAnswerWithoutTheWalletFieldsStillDecodes(t *testing.T) {
+	const body = `{"request_id":"r1","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00","slip":{` +
+		`"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:30+07:00",` +
+		`"amount":{"satang":5000,"currency":"THB"},` +
+		`"sender":{"bank":{"code":"KKP","bot_code":"069","name_th":null,"name_en":null},"name_th":null,"name_en":null,"account":null},` +
+		`"receiver":{"kind":"BANK_ACCOUNT","bank":null,"name_th":null,"name_en":null,"account":null}}}`
+
+	var c SlipCheck
+	if err := json.Unmarshal([]byte(body), &c); err != nil {
+		t.Fatalf("an older answer must still decode: %v", err)
+	}
+	s := c.Slip
+	if s.Sender.Kind != "" {
+		t.Errorf("Kind = %q, want empty on an older answer", s.Sender.Kind)
+	}
+	if s.Sender.Wallet != nil || s.SenderNote != nil || s.TransferredAtPrecision != "" {
+		t.Error("the wallet fields must be absent, not invented")
+	}
+	if s.Sender.Bank.Code != "KKP" {
+		t.Errorf("a bank slip still has its bank; got %q", s.Sender.Bank.Code)
+	}
+}
