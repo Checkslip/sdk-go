@@ -39,7 +39,7 @@ jobs:
         # the rules: every claim pattern in the private list was run against it
         # and none matched. The rules themselves arrive through the token.
         env:
-          CHECKSLIP_CONTRACTS_TOKEN: ${{ secrets.CHECKSLIP_CONTRACTS_TOKEN }}
+          CHECKSLIP_CONTRACTS_KEY: ${{ secrets.CHECKSLIP_CONTRACTS_KEY }}
           CHECKSLIP_CONTRACTS_REPO: ${{ secrets.CHECKSLIP_CONTRACTS_REPO }}
           CHECKSLIP_PR_IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
         run: python3 -I scripts/wording-ci.py .
