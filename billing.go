@@ -261,6 +261,23 @@ func (s *BillingLedgerService) ListAll(ctx context.Context, params *LedgerParams
 	})
 }
 
+// Discount is a campaign discount taken off an order.
+//
+// The discount is fixed when the order is made, so a later change to the
+// campaign does not move it.
+//
+// Do not take it off Amount again: Amount is what the order asks for.
+type Discount struct {
+	// ID is the discount's id, as the API sends it.
+	ID string `json:"id"`
+	// Percent is what share of the price on sale at that time the discount
+	// took off.
+	Percent int `json:"percent"`
+	// Amount is how much less than the price on sale at that time the order
+	// asks for.
+	Amount Money `json:"amount"`
+}
+
 // Order is a purchase of credits.
 type Order struct {
 	ID string `json:"id"`
@@ -277,7 +294,13 @@ type Order struct {
 	// and not changed by a later rate change. Do not add it to Amount:
 	// Amount is what the order asks for. It is nil when the order carries no
 	// VAT.
-	VAT           *Money        `json:"vat,omitempty"`
+	VAT *Money `json:"vat,omitempty"`
+	// Discount is the campaign discount already taken off Amount, fixed
+	// when the order was made. Discount.Amount is how much less than the
+	// price on sale at that time, and Discount.Percent is what share of
+	// that price it took off. Do not take it off Amount again: Amount is
+	// what the order asks for. It is nil when the order has no discount.
+	Discount      *Discount     `json:"discount,omitempty"`
 	PaymentMethod PaymentMethod `json:"payment_method,omitempty"`
 	ReceiptID     *string       `json:"receipt_id,omitempty"`
 	CreatedAt     time.Time     `json:"created_at"`
