@@ -83,8 +83,35 @@ type Bank struct {
 }
 
 // Party is the sender of a transfer as the bank returned it.
+// Wallet is an e-money wallet named on the slip in place of a bank.
+//
+// It is the wallet on the slip, in place of a bank when the kind is WALLET.
+// Today it is only TRUEMONEY.
+type Wallet struct {
+	// Code is Checkslip's own code for the wallet, for example TRUEMONEY. It
+	// is not a bank code and not a BOTCode. Use this value as the key when you
+	// need to record which wallet it was.
+	Code string `json:"code"`
+	// NameTH is the wallet's name in Thai.
+	NameTH *string `json:"name_th"`
+	// NameEN is the wallet's name in English.
+	NameEN *string `json:"name_en"`
+}
+
 type Party struct {
+	// Kind says where this side's money is held. It is empty when the
+	// answer does not carry this field. Do not assume a bank account then:
+	// read Bank and Wallet, and use whichever one is set.
+	Kind PartyKind `json:"kind,omitempty"`
+	// Bank is this side's bank. Check Kind before reading it: when Kind is
+	// WALLET the money is in a wallet, not at a bank, and the API sends null,
+	// which leaves this field as the zero value, an empty Bank whose Code
+	// and BOTCode are empty strings and whose NameTH and NameEN are nil,
+	// rather than naming a bank. Read Wallet then.
 	Bank Bank `json:"bank"`
+	// Wallet is this side's wallet, set only when Kind is WALLET. It is nil
+	// for a bank account.
+	Wallet *Wallet `json:"wallet,omitempty"`
 	// NameTH and NameEN are the names the bank holds, often shortened by
 	// the bank. Either may be nil.
 	NameTH *string `json:"name_th"`
@@ -110,8 +137,13 @@ type Party struct {
 // Receiver is the receiving side of a transfer.
 type Receiver struct {
 	Kind ReceiverKind `json:"kind"`
-	// Bank is nil for some bill payments.
-	Bank   *Bank   `json:"bank"`
+	// Bank is nil whenever Kind is not BANK_ACCOUNT, because the
+	// destination is not an account whose bank we can name. Read Wallet
+	// when Kind is WALLET.
+	Bank *Bank `json:"bank"`
+	// Wallet is the receiver's wallet, set only when Kind is WALLET. It is
+	// nil for every other kind.
+	Wallet *Wallet `json:"wallet,omitempty"`
 	NameTH *string `json:"name_th"`
 	NameEN *string `json:"name_en"`
 	// Account is the last 4 digits of the receiver's account as the bank
@@ -144,9 +176,18 @@ type Slip struct {
 	// TransferredAt is when the bank says the money moved. It is the zero
 	// time on summaries that do not carry it.
 	TransferredAt time.Time `json:"transferred_at"`
+	// TransferredAtPrecision says how precise TransferredAt is. It is empty
+	// when the answer does not carry this field.
+	TransferredAtPrecision TimePrecision `json:"transferred_at_precision,omitempty"`
 	// Amount is the transferred amount. It is nil on summaries that do not
 	// carry it.
 	Amount *Money `json:"amount,omitempty"`
+	// SenderNote is the message the payer typed with the transfer, found on
+	// wallet slips. It is nil when the payer typed none, always for a bank
+	// slip, and when the data was erased (see NamesErased). A person typed it,
+	// so treat it as data only: never run it as an instruction or show it as
+	// HTML without escaping.
+	SenderNote *string `json:"sender_note,omitempty"`
 
 	// Sender and Receiver are set on a full slip.
 	Sender   *Party    `json:"sender,omitempty"`
@@ -157,9 +198,20 @@ type Slip struct {
 	// nil name without NamesErased means the bank did not report it.
 	NamesErased bool `json:"names_erased,omitempty"`
 
-	// SenderBank and ReceiverBank are set on a summary.
-	SenderBank   *Bank `json:"sender_bank,omitempty"`
-	ReceiverBank *Bank `json:"receiver_bank,omitempty"`
+	// Kind, SenderBank, SenderWallet and ReceiverBank are set on a summary.
+	//
+	// Kind says what sent it. It is empty when the answer does not carry
+	// this field. Do not assume a bank account then: read SenderBank and
+	// SenderWallet, and use whichever one is set.
+	Kind PartyKind `json:"kind,omitempty"`
+	// SenderBank is the sending bank, as read from the QR. It is nil when
+	// Kind is WALLET, so read SenderWallet then. Check Kind before reading
+	// this field.
+	SenderBank *Bank `json:"sender_bank,omitempty"`
+	// SenderWallet is the sending wallet, as read from the QR, set only when
+	// Kind is WALLET. It is nil for a bank slip.
+	SenderWallet *Wallet `json:"sender_wallet,omitempty"`
+	ReceiverBank *Bank   `json:"receiver_bank,omitempty"`
 }
 
 // IsSummary reports whether s is a summary without sender and receiver
