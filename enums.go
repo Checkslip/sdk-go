@@ -112,6 +112,7 @@ const (
 	ReceiverBankAccount    ReceiverKind = "BANK_ACCOUNT"
 	ReceiverBillPayment    ReceiverKind = "BILL_PAYMENT"
 	ReceiverNotBankAccount ReceiverKind = "NOT_BANK_ACCOUNT"
+	ReceiverWallet         ReceiverKind = "WALLET"
 )
 
 // Channel is where a request or action came from.
@@ -397,4 +398,36 @@ const (
 	AuditSuccess AuditOutcome = "SUCCESS"
 	AuditFailure AuditOutcome = "FAILURE"
 	AuditDenied  AuditOutcome = "DENIED"
+)
+
+// PartyKind says where one side's money is held.
+//
+// BANK_ACCOUNT is a bank account, WALLET a wallet. For WALLET, Bank is the
+// zero value, Wallet is set, the names are nil, and Account and AccountMasked
+// are the wallet's phone number. We may add new words: when your code meets
+// one it does not know, do not assume Bank or Wallet is set.
+type PartyKind string
+
+// Where one side's money is held.
+const (
+	// PartyKindBankAccount means a bank account, so Bank is set.
+	PartyKindBankAccount PartyKind = "BANK_ACCOUNT"
+	// PartyKindWallet means a wallet, so Bank is the zero value and Wallet
+	// is set.
+	PartyKindWallet PartyKind = "WALLET"
+)
+
+// TimePrecision says how precise Slip.TransferredAt is.
+//
+// SECOND is to the second, MINUTE to the minute only. For MINUTE the source
+// gives no seconds, so we write :00; do not compare the seconds, compare to
+// the minute. We may add new words: treat one you do not know as MINUTE.
+type TimePrecision string
+
+// How precise Slip.TransferredAt is.
+const (
+	// TimePrecisionSecond is to the second.
+	TimePrecisionSecond TimePrecision = "SECOND"
+	// TimePrecisionMinute is to the minute.
+	TimePrecisionMinute TimePrecision = "MINUTE"
 )
