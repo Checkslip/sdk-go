@@ -99,9 +99,10 @@ type Wallet struct {
 
 // Party is the sender of a transfer as the source returned it.
 type Party struct {
-	// Kind says where this side's money is held. It is empty when the
-	// answer does not carry this field. Do not assume a bank account then:
-	// read Bank and Wallet, and use whichever one is set.
+	// Kind says where this side's money is held. Every answer carries it.
+	//
+	// Read Bank and Wallet and use whichever one is set: a kind your code
+	// does not know means neither is.
 	Kind PartyKind `json:"kind,omitempty"`
 	// Bank is this side's bank, and nil when Kind is WALLET, because the
 	// money is in a wallet, not at a bank. Check Kind, or check this field
@@ -225,9 +226,10 @@ type Slip struct {
 
 	// Kind, SenderBank, SenderWallet and ReceiverBank are set on a summary.
 	//
-	// Kind says what sent it. It is empty when the answer does not carry
-	// this field. Do not assume a bank account then: read SenderBank and
-	// SenderWallet, and use whichever one is set.
+	// Kind says where the sender's money is held. Every answer carries it.
+	//
+	// Read SenderBank and SenderWallet and use whichever one is set: a kind
+	// your code does not know means neither is.
 	Kind PartyKind `json:"kind,omitempty"`
 	// SenderBank is the sending bank, as read from the QR. It is nil when
 	// Kind is WALLET, so read SenderWallet then. Check Kind before reading
