@@ -97,7 +97,7 @@ type Wallet struct {
 	NameEN *string `json:"name_en"`
 }
 
-// Party is the sender of a transfer as the bank returned it.
+// Party is the sender of a transfer as the source returned it.
 type Party struct {
 	// Kind says where this side's money is held. It is empty when the
 	// answer does not carry this field. Do not assume a bank account then:
