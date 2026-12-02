@@ -103,12 +103,16 @@ type Party struct {
 	// answer does not carry this field. Do not assume a bank account then:
 	// read Bank and Wallet, and use whichever one is set.
 	Kind PartyKind `json:"kind,omitempty"`
-	// Bank is this side's bank. Check Kind before reading it: when Kind is
-	// WALLET the money is in a wallet, not at a bank, and the API sends null,
-	// which leaves this field as the zero value, an empty Bank whose Code
-	// and BOTCode are empty strings and whose NameTH and NameEN are nil,
-	// rather than naming a bank. Read Wallet then.
-	Bank Bank `json:"bank"`
+	// Bank is this side's bank, and nil when Kind is WALLET, because the
+	// money is in a wallet, not at a bank. Check Kind, or check this field
+	// against nil, before reading it, and read Wallet instead.
+	//
+	// It used to be a Bank rather than a *Bank, which could not tell the
+	// API's null apart from a bank whose fields happened to be empty: a
+	// wallet slip arrived as an empty Bank with an empty Code, and
+	// encoding/json reported nothing. Receiver.Bank, which describes the
+	// same thing, was already a pointer.
+	Bank *Bank `json:"bank"`
 	// Wallet is this side's wallet, set only when Kind is WALLET. It is nil
 	// for a bank account.
 	Wallet *Wallet `json:"wallet,omitempty"`
@@ -223,6 +227,14 @@ func (s *Slip) IsSummary() bool { return s != nil && s.Sender == nil }
 type DuplicateOf struct {
 	RequestID string    `json:"request_id"`
 	CheckedAt time.Time `json:"checked_at"`
+	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
+	// to open the lookup instead of RequestID. Its last character is a
+	// check: one wrong character finds nothing and never opens a different
+	// lookup. The exceptions are I and L, read as 1, and O, read as 0 (a
+	// real code has none of those, nor U).
+	//
+	// It is nil once that first lookup is past your history.
+	Code *string `json:"code"`
 }
 
 // SlipCheck is the answer to Slips.Lookup.
@@ -236,8 +248,21 @@ type SlipCheck struct {
 	// Outcome is FOUND, NOT_FOUND or DUPLICATE.
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
-	// latency_ms, upstream_ms and checked_elsewhere left the Checkslip API,
-	// so this client does not carry them.
+	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
+	// to open the lookup instead of RequestID. Its last character is a
+	// check: one wrong character finds nothing and never opens a different
+	// lookup. The exceptions are I and L, read as 1, and O, read as 0 (a
+	// real code has none of those, nor U).
+	Code string `json:"code"`
+	// Only SlipCheckedData carries CheckedElsewhere: a webhook message
+	// first sent before 9 Nov 2026 can still arrive with it.
+	//
+	// Two fields that once sat beside it are left unnamed here on purpose.
+	// They have no x-public anywhere in the contract, so they are internal
+	// names, and printing them on pkg.go.dev would hand a reader a word
+	// they can never use — one of them would also say something about how
+	// we reach the banks (checkslip/proofreader h-mx6cd51z7aee62).
+	//
 	// Slip is the transfer data. It may be a summary; see Slip.
 	Slip *Slip `json:"slip"`
 	// DuplicateOf is set when Outcome is DUPLICATE.
@@ -262,13 +287,21 @@ type SlipCheckRecord struct {
 	RequestID string    `json:"request_id"`
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
+	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
+	// to open the lookup instead of RequestID. Its last character is a
+	// check: one wrong character finds nothing and never opens a different
+	// lookup. The exceptions are I and L, read as 1, and O, read as 0 (a
+	// real code has none of those, nor U).
+	Code string `json:"code"`
 	// APIKeyID is the key that made the lookup, or nil for lookups made in
 	// the web app.
 	APIKeyID *string `json:"api_key_id,omitempty"`
 	// Status is the HTTP status the lookup was answered with.
 	Status int `json:"status,omitempty"`
-	// latency_ms, upstream_ms and checked_elsewhere left the Checkslip API,
-	// so this client does not carry them.
+	// Three fields the API no longer sends here are left out, and two of
+	// them are left unnamed: they have no x-public anywhere in the
+	// contract, so they are internal names. The third, checked_elsewhere,
+	// lives on SlipCheckedData alone.
 	Channel         Channel      `json:"channel"`
 	Slip            *Slip        `json:"slip,omitempty"`
 	DuplicateOf     *DuplicateOf `json:"duplicate_of,omitempty"`
