@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.10.0](https://github.com/Checkslip/sdk-go/compare/v0.9.2...v0.10.0) (2026-12-02)
+
+
+### Features
+
+* accept wallet slips from verify 0.82.0 ([c82fee2](https://github.com/Checkslip/sdk-go/commit/c82fee2b382cc5642aa968b06cc1cf3ddc820516))
+
 ## [0.9.2](https://github.com/Checkslip/sdk-go/compare/v0.9.1...v0.9.2) (2026-12-01)
 
 
