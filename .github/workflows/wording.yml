@@ -1,0 +1,45 @@
+# Reads the wording of the files a customer sees, with the rules from the
+# private monorepo.
+#
+# pm approved a gate in CI with the claim-word list kept out of these public
+# repositories (pm h-mx6nz4jed83adc). It arrives here as a checkout rather than
+# as the list itself: measuring showed the gate's own code embeds 12 of the
+# blocked words on 121 lines, so the code cannot be public either, and at
+# 193 KB compressed it does not fit the 48 KB an Actions secret allows. A
+# credential does fit, so the credential is the secret.
+#
+# `pull_request` rather than `pull_request_target`: a fork's pull request then
+# gets no secret, which is the safe failure. The job says SKIPPED and passes,
+# because a contribution must not be blocked by a check it cannot run, and an
+# empty rule set must never read as approval.
+name: Wording
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wording:
+    name: Customer-facing wording
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Read the wording
+        # The script is in this repository because it provably holds none of
+        # the rules: every claim pattern in the private list was run against it
+        # and none matched. The rules themselves arrive through the token.
+        env:
+          CHECKSLIP_CONTRACTS_TOKEN: ${{ secrets.CHECKSLIP_CONTRACTS_TOKEN }}
+          CHECKSLIP_CONTRACTS_REPO: ${{ secrets.CHECKSLIP_CONTRACTS_REPO }}
+          CHECKSLIP_PR_IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: python3 -I scripts/wording-ci.py .
