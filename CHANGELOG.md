@@ -9,7 +9,21 @@ All notable changes to this module are listed here. The format follows
 
 ### ⚠ BREAKING CHANGES
 
-* carry every promised field, and let a null bank be nil
+* `Party.Bank` is now a `*Bank`.
+
+  The API sends `bank` as null when `kind` is `WALLET`. A value field turned
+  that null into an empty `Bank`, which no code could tell apart from a bank
+  whose code really did come back empty, so a wallet slip arrived as a bank
+  with no code. `Receiver.Bank`, which describes the same thing, was already a
+  pointer.
+
+  Reading the field still compiles, because Go follows the pointer for you.
+  Building a `Party` yourself, or assigning to `Bank`, does not: take the
+  address, or leave the field out.
+
+  Code that reads `Bank.Code` without checking `kind` used to get an empty
+  string and now panics. Check `kind`, or check `Bank` against nil, before you
+  read anything inside it, and read `Wallet` instead when `kind` is `WALLET`.
 
 ### Features
 
