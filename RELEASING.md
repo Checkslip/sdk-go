@@ -51,3 +51,43 @@ and both have caught someone out:
   repaired afterwards. Use `docs:`, which is hidden from the changelog. After
   an edit, run the **Release please** workflow by hand (`workflow_dispatch`
   with an empty input) so the branch is verified and reported again.
+
+## After publishing, make the release page match the changelog
+
+**The GitHub release page is composed from the commits when the release is
+published, not from `CHANGELOG.md`.** So every hand edit to the changelog
+reaches the file on `main` and the copy inside the published package, and
+**does not reach the page a customer opens**. This has bitten three releases:
+
+- rust v0.14.0: wording the proofreader had rejected was still on the page
+  minutes after the corrected text shipped inside the crate.
+- go v0.11.0: the page showed only the subject `carry every promised field,
+  and let a null bank be nil`. The whole breaking-change explanation, including
+  the sentence saying that code reading `Bank.Code` without checking `kind`
+  now panics, existed only in the file. A `feat!` subject gives the changelog
+  nothing but that subject, so the explanation had been added by hand.
+- php v0.11.0: the page held 267 bytes against the changelog's 1989, and the
+  only entry on it was a `docs:` line about this very file. The six fields the
+  release added and the wallet wording fix were not on the page at all, because
+  release-please could not see the commits (they sat behind a release tag) and
+  the entries had been written by hand.
+
+So treat this as part of releasing, not as a precaution:
+
+```sh
+python3 ../scripts/sdk-release-wording.py --sync . Checkslip/sdk-go <tag>
+# add --apply to write the changelog text to the page
+```
+
+It refuses if `published_at` moves, which it must not: editing a release body
+does not re-notify people watching releases, and that is what makes correcting
+an old page cheap. Editing a published release still needs pm's approval each
+time.
+
+The same script gates the wording of a release before it is published
+(`--pending <repo> --ref <release branch>`) and of every published release
+body (`--published`). Both take `--control`, which plants a line the gate is
+known to reject and fails if the gate stays quiet: a zero from a gate that was
+reading the wrong place means nothing. Point `--ref` at the **release branch** —
+the section about to be published is there, and a main checkout gates the
+previous release and reports a cheerful green.
