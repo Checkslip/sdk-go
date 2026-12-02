@@ -77,7 +77,7 @@ res, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{Image: f})
 
 | Service | Method |
 | --- | --- |
-| `client.Slips` | `Lookup`, `Get`, `List`, `ListAll`, `Counts` และ `Exports` (`Create`, `Get`, `DownloadPart`) |
+| `client.Slips` | `Lookup`, `Get`, `List`, `ListAll`, `Counts` และ `Exports` (ยังไม่เปิด: `Create`, `Get`, `DownloadPart`) |
 | `client.Banks` | `List` |
 | `client.Billing` | `Balance.Get`, `Info` (`Get`, `Update`), `Packages.List`, `Ledger` (`List`, `ListAll`), `Orders` (`List`, `ListAll`, `Get`, `Sync`), `Receipts` (`List`, `ListAll`, `Get`) |
 | `client.Usage` | `Get` |

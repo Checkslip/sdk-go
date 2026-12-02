@@ -76,7 +76,7 @@ A lookup is answered in one call, so `Lookup` does not return `OutcomePending` a
 
 | Service | Methods |
 | --- | --- |
-| `client.Slips` | `Lookup`, `Get`, `List`, `ListAll`, `Counts`, and `Exports` (`Create`, `Get`, `DownloadPart`) |
+| `client.Slips` | `Lookup`, `Get`, `List`, `ListAll`, `Counts`, and `Exports` (not available yet: `Create`, `Get`, `DownloadPart`) |
 | `client.Banks` | `List` |
 | `client.Billing` | `Balance.Get`, `Info` (`Get`, `Update`), `Packages.List`, `Ledger` (`List`, `ListAll`), `Orders` (`List`, `ListAll`, `Get`, `Sync`), `Receipts` (`List`, `ListAll`, `Get`) |
 | `client.Usage` | `Get` |
