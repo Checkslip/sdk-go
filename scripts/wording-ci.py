@@ -83,30 +83,48 @@ def broken(reason: str) -> int:
 
 
 def private_source(work: Path) -> Path | str:
-    """Clone the private monorepo, or say why it cannot be had."""
-    token = os.environ.get("CHECKSLIP_CONTRACTS_TOKEN", "").strip()
+    """Clone the private monorepo, or say why it cannot be had.
+
+    Over SSH with a **deploy key**, which is what pm chose: a deploy key is
+    bound to one repository and can be read-only, where a personal access token
+    carries whichever repositories its owner can reach and stops working when
+    that person leaves (pm h-mx6omh40442580).
+    """
+    key = os.environ.get("CHECKSLIP_CONTRACTS_KEY", "")
     repo = os.environ.get("CHECKSLIP_CONTRACTS_REPO", "").strip()
     ref = os.environ.get("CHECKSLIP_CONTRACTS_REF", "").strip() or "main"
-    if not token:
+    if not key.strip():
         if os.environ.get("CHECKSLIP_PR_IS_FORK", "") == "true":
             return ("this is a pull request from a fork, and GitHub does not give forks "
-                    "the token that reads the private rules")
-        return "CHECKSLIP_CONTRACTS_TOKEN is not set for this repository"
+                    "the deploy key that reads the private rules")
+        return "CHECKSLIP_CONTRACTS_KEY is not set for this repository"
     if not repo:
         return "CHECKSLIP_CONTRACTS_REPO is not set, so there is no repository to read"
 
+    key_file = work / "id"
+    key_file.write_text(key if key.endswith("\n") else key + "\n", encoding="utf-8")
+    key_file.chmod(0o600)  # ssh refuses a key others can read
+
     dest = work / "contracts"
-    # The token goes in the URL, which is why this is never echoed and why the
-    # clone is quiet: a URL with a token in it appears in git's own output.
-    url = f"https://x-access-token:{token}@github.com/{repo}.git"
+    env = dict(os.environ)
+    # BatchMode so a key with a passphrase fails rather than waiting for one to
+    # be typed into a runner nobody is watching; the host key is accepted
+    # because this clones github.com over a fresh runner every time and a
+    # known_hosts file would be one more thing to keep current.
+    env["GIT_SSH_COMMAND"] = (
+        f"ssh -i {key_file} -o IdentitiesOnly=yes -o BatchMode=yes "
+        "-o StrictHostKeyChecking=accept-new"
+    )
     proc = subprocess.run(
-        ["git", "clone", "--quiet", "--depth", "1", "--branch", ref, url, str(dest)],
-        capture_output=True, text=True,
+        ["git", "clone", "--quiet", "--depth", "1", "--branch", ref,
+         f"git@github.com:{repo}.git", str(dest)],
+        capture_output=True, text=True, env=env,
     )
     if proc.returncode != 0:
-        # Printed without the stderr, which can hold the URL.
+        # The message is not printed: ssh and git can quote the command line,
+        # and the command line names the key file.
         return (f"could not read {repo} at {ref} (git exited {proc.returncode}); "
-                "the token may be missing access or expired")
+                "the deploy key may be missing, wrong, or without access")
     return dest
 
 
