@@ -403,9 +403,10 @@ const (
 // PartyKind says where one side's money is held.
 //
 // BANK_ACCOUNT is a bank account, WALLET a wallet. For WALLET, Bank is the
-// zero value, Wallet is set, the names are nil, and Account and AccountMasked
-// are the wallet's phone number. We may add new words: when your code meets
-// one it does not know, do not assume Bank or Wallet is set.
+// zero value, Wallet is set, the names are nil, Account is the last 4 digits
+// of the wallet's phone number, and AccountMasked is that number partly
+// masked. We may add new words: when your code meets one it does not know, do
+// not assume Bank or Wallet is set.
 type PartyKind string
 
 // Where one side's money is held.
