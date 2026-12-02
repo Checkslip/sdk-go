@@ -100,3 +100,26 @@ jobs:
       # the API always sends is a field no test has ever seen.
       - name: Compare the fixtures with the document
         run: python3 scripts/check-models.py --repo . --document openapi-published.json --fixtures
+      # check-models.py asks whether a model demands something the document does
+      # not promise. This asks the opposite, which is what Brennan asked for
+      # (pm h-mx6bobcf28b050): a field the document promises that no model here
+      # reads is a field a customer cannot get at through this SDK. go is the
+      # language where that cannot surface by itself — encoding/json drops a key
+      # it has no field for without a word.
+      - name: Compare the fields the document promises with the models
+        run: python3 scripts/check-parity.py --repo . --document openapi-published.json
+      - name: Prove the parity check can fail
+        run: python3 scripts/check-parity.py --repo . --document openapi-published.json --prove
+      # A third question, which neither of the two above asks: is each field
+      # spelled so that it can hold what the document allows? Too loose and a
+      # field the API always sends reads as absent; too tight and a null the API
+      # does send becomes a zero value. In go the second one is silent, which is
+      # how a wallet slip's null bank became an empty Bank and broke a page that
+      # read the name off it.
+      #
+      # Written by checkslip/qa and vendored here; their first run of it found
+      # that bug (h-mx6glq59d8b241).
+      - name: Compare how each field is spelled with the document
+        run: |
+          python3 scripts/check-optionality.py --repo . \
+            --document openapi-published.json --lang go

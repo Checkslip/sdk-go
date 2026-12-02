@@ -381,8 +381,9 @@ func TestCreditReasonAccountRestoredAndUnknown(t *testing.T) {
 }
 
 // TestWalletSlipDecodesWithoutABank: a wallet transfer has no bank, so the API
-// sends sender.bank as null. Kind says which field to read. Bank stays a struct
-// in this client, so a wallet leaves it as the zero value: check Kind first.
+// sends sender.bank as null. Kind says which field to read, and Bank is a
+// pointer, so the null arrives as nil and cannot be mistaken for a bank whose
+// fields are empty.
 func TestWalletSlipDecodesWithoutABank(t *testing.T) {
 	const body = `{"request_id":"r1","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00","slip":{` +
 		`"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:00+07:00","transferred_at_precision":"MINUTE",` +
@@ -403,8 +404,11 @@ func TestWalletSlipDecodesWithoutABank(t *testing.T) {
 	if s.Sender.Kind != PartyKindWallet {
 		t.Errorf("Kind = %q, want WALLET", s.Sender.Kind)
 	}
-	if s.Sender.Bank.Code != "" {
-		t.Errorf("a wallet has no bank, so Bank is the zero value; got code %q", s.Sender.Bank.Code)
+	// This is the assertion that changed with the pointer. It used to read
+	// Bank.Code and expect "", which passed for a null bank and equally for a
+	// bank the API sent with an empty code — the two were the same value.
+	if s.Sender.Bank != nil {
+		t.Errorf("a wallet has no bank, so Bank must be nil; got %+v", s.Sender.Bank)
 	}
 	if s.Sender.Wallet == nil || s.Sender.Wallet.Code != "TRUEMONEY" {
 		t.Errorf("Wallet = %+v, want code TRUEMONEY", s.Sender.Wallet)
