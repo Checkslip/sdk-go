@@ -211,7 +211,7 @@ type SlipCheckedData struct {
 	// the same result. One lookup gives one message per endpoint, so the
 	// same request_id again is the same message sent again.
 	RequestID string `json:"request_id"`
-	// Outcome is the result of the transfer lookup with the bank, with the
+	// Outcome is the result of the transfer lookup with the source, with the
 	// same values and meanings as outcome in GET /api/slips/{request_id}.
 	// This message carries the final result of that lookup, and today it
 	// is never PENDING, which is not in use yet.

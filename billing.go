@@ -50,7 +50,7 @@ type Balance struct {
 	AccountID string `json:"account_id"`
 	// Credits is all the credits the account has now, the sum of
 	// CreditsLeft over every lot in Lots. A slip lookup (looking up the
-	// transfer's data with the bank) uses 1 credit only when a matching
+	// transfer's data with the source) uses 1 credit only when a matching
 	// transfer is found.
 	Credits int64 `json:"credits"`
 	// Low is true when Credits is below Threshold, meaning credits are

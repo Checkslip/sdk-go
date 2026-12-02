@@ -79,7 +79,7 @@ const (
 	// the time of the lookup. A transfer made moments ago may not be there
 	// yet.
 	ReasonNotSeen UnavailableReason = "NOT_SEEN"
-	// ReasonSourceDown means no usable answer from the banking system.
+	// ReasonSourceDown means no usable answer from the source.
 	ReasonSourceDown UnavailableReason = "SOURCE_DOWN"
 )
 
