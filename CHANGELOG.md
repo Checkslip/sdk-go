@@ -47,7 +47,7 @@ All notable changes to this module are listed here. The format follows
 
 ### Features
 
-* accept wallet slips (API 0.82.0) ([c82fee2](https://github.com/Checkslip/sdk-go/commit/c82fee2b382cc5642aa968b06cc1cf3ddc820516))
+* accept wallet slips ([c82fee2](https://github.com/Checkslip/sdk-go/commit/c82fee2b382cc5642aa968b06cc1cf3ddc820516))
 
 ## [0.9.2](https://github.com/Checkslip/sdk-go/compare/v0.9.1...v0.9.2) (2026-12-01)
 
