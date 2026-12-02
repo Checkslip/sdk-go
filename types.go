@@ -120,7 +120,7 @@ type Party struct {
 	// the bank. Either may be nil.
 	NameTH *string `json:"name_th"`
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the account as the bank shows them. It
+	// Account is the last 4 digits of the account as the source shows them. It
 	// can be nil when the bank sends no number, or when the data was erased
 	// (see Slip.NamesErased). Different accounts can share the same last 4
 	// digits, so do not use it on its own to identify an account.
@@ -160,7 +160,7 @@ type Receiver struct {
 	Wallet *Wallet `json:"wallet,omitempty"`
 	NameTH *string `json:"name_th"`
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the receiver's account as the bank shows
+	// Account is the last 4 digits of the receiver's account as the source shows
 	// them. It can be nil when the bank sends no number, when kind is neither
 	// BANK_ACCOUNT nor WALLET because the destination is not an account, or
 	// when the data was erased (see Slip.NamesErased). Different accounts can
