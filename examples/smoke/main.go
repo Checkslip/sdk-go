@@ -38,15 +38,24 @@ func step(name string, fn func() (string, error)) {
 }
 
 func main() {
+	// os.Exit does not run deferred calls, so the work lives in run() and the
+	// only exit is here, after run() has returned and its defers have run.
+	os.Exit(run())
+}
+
+func run() int {
 	path := os.Getenv("CHECKSLIP_SMOKE_KEY_FILE")
 	if path == "" {
 		fmt.Println("set CHECKSLIP_SMOKE_KEY_FILE to the file holding the key")
-		os.Exit(2)
+		return 2
 	}
-	raw, err := os.ReadFile(path)
+	// The path is the operator's own environment variable, which is the whole
+	// point: the key is read from a file so it never appears in a command line
+	// or in this program's output.
+	raw, err := os.ReadFile(path) //nolint:gosec // operator-supplied path
 	if err != nil {
 		fmt.Printf("cannot read the key file: %v\n", err)
-		os.Exit(2)
+		return 2
 	}
 	// Only ever the trimmed contents, straight into the client. Never printed,
 	// never put in an environment variable a child process would inherit.
@@ -72,7 +81,7 @@ func main() {
 		_, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{QR: "not-a-qr-payload"})
 		var apiErr *checkslip.Error
 		if !errors.As(err, &apiErr) {
-			return "", fmt.Errorf("wanted a *checkslip.Error, got %T: %v", err, err)
+			return "", fmt.Errorf("wanted a *checkslip.Error, got %T: %w", err, err)
 		}
 		if apiErr.Code != checkslip.CodeInvalidQR {
 			return "", fmt.Errorf("wanted %s, got %s", checkslip.CodeInvalidQR, apiErr.Code)
@@ -135,7 +144,7 @@ func main() {
 
 	if image := os.Getenv("CHECKSLIP_SMOKE_IMAGE"); image != "" {
 		step("wallet slip image (1 credit)", func() (string, error) {
-			f, err := os.Open(image)
+			f, err := os.Open(image) //nolint:gosec // operator-supplied path
 			if err != nil {
 				return "", err
 			}
@@ -163,7 +172,8 @@ func main() {
 	fmt.Println()
 	if failed > 0 {
 		fmt.Printf("go: %d step(s) failed\n", failed)
-		os.Exit(1)
+		return 1
 	}
 	fmt.Println("go: ALL PASS")
+	return 0
 }

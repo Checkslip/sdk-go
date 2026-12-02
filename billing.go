@@ -261,7 +261,6 @@ func (s *BillingLedgerService) ListAll(ctx context.Context, params *LedgerParams
 	})
 }
 
-// Order is a purchase of credits.
 // Discount is a campaign discount taken off an order.
 //
 // The discount is fixed when the order is made, so a later change to the
@@ -279,6 +278,7 @@ type Discount struct {
 	Amount Money `json:"amount"`
 }
 
+// Order is a purchase of credits.
 type Order struct {
 	ID string `json:"id"`
 	// Code is the order's code for people (ORD-XXXXX-XXXXX), to show and to
