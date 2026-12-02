@@ -142,6 +142,132 @@ func run() int {
 		return fmt.Sprintf("%d event types", len(types)), nil
 	})
 
+	// The only step that writes. Everything it creates is deleted in the
+	// same step, including when a check in the middle fails: an endpoint
+	// left behind on a real account would keep receiving deliveries.
+	//
+	// It needs a key that may write webhooks. With a read-only key the API
+	// refuses the create and the step says so instead of failing, so one
+	// file works with either key.
+	step("webhook endpoint lifecycle (webhook:write)", func() (string, error) {
+		url := fmt.Sprintf("https://example.com/checkslip-sdk-smoke/%d", time.Now().UnixNano())
+		created, err := client.Webhooks.Endpoints.Create(ctx, &checkslip.CreateEndpointParams{
+			URL:         url,
+			Description: "checkslip SDK smoke test, deleted in the same run",
+			// Only a type the API reports as subscribable is accepted
+			// here. EventType also holds "webhook.test", which the API
+			// refuses in this field with UNKNOWN_EVENT_TYPE: it is a
+			// type the API sends, not one you can subscribe to.
+			EventTypes: []checkslip.EventType{checkslip.EventSlipChecked},
+		})
+		if err != nil {
+			var apiErr *checkslip.Error
+			if errors.As(err, &apiErr) {
+				switch apiErr.Code {
+				case checkslip.CodeForbidden:
+					return "skipped: this key cannot write webhooks", nil
+				case checkslip.CodeEndpointLimitReached:
+					return "skipped: the account is at its endpoint limit, so nothing was created", nil
+				}
+			}
+			return "", err
+		}
+
+		var done []string
+		// The happy path deletes below, so that the delete itself is
+		// checked. This is the safety net for a check that fails before
+		// then: it must not report a leftover when there is none, so it
+		// does nothing once the delete has succeeded, and it treats "no
+		// such endpoint" as already gone.
+		//
+		// The error is printed rather than returned: it must not replace
+		// the failure that led here, and it has to be said out loud
+		// because it leaves something behind on a real account.
+		deleted := false
+		defer func() {
+			if deleted {
+				return
+			}
+			err := client.Webhooks.Endpoints.Delete(ctx, created.ID)
+			if err == nil {
+				return
+			}
+			var apiErr *checkslip.Error
+			if errors.As(err, &apiErr) && apiErr.Code == checkslip.CodeEndpointNotFound {
+				return
+			}
+			fmt.Printf("      LEFT BEHIND: delete %s failed: %v\n", created.ID, err)
+		}()
+
+		if created.URL != url {
+			return "", fmt.Errorf("url came back as %q", created.URL)
+		}
+		// Whether the secret arrived is worth checking. The value itself is
+		// never printed.
+		if created.Secret == "" {
+			return "", errors.New("create returned no secret")
+		}
+		done = append(done, "created "+created.ID)
+
+		fetched, err := client.Webhooks.Endpoints.Get(ctx, created.ID)
+		if err != nil {
+			return "", fmt.Errorf("get after create: %w", err)
+		}
+		if fetched.URL != url {
+			return "", fmt.Errorf("get returned %q", fetched.URL)
+		}
+		if !fetched.Enabled {
+			return "", errors.New("a new endpoint should be enabled")
+		}
+		hintBefore := fetched.SecretHint
+
+		note := "checkslip SDK smoke test, updated then deleted"
+		updated, err := client.Webhooks.Endpoints.Update(ctx, created.ID, &checkslip.UpdateEndpointParams{
+			Description: &note,
+		})
+		if err != nil {
+			return "", fmt.Errorf("update: %w", err)
+		}
+		if updated.Description == nil || *updated.Description != note {
+			return "", errors.New("update did not return the new description")
+		}
+		done = append(done, "updated")
+
+		rotation, err := client.Webhooks.Endpoints.RotateSecret(ctx, created.ID)
+		if err != nil {
+			return "", fmt.Errorf("rotate: %w", err)
+		}
+		if rotation.PreviousSecretExpiresAt.IsZero() {
+			return "", errors.New("rotation did not say when the old secret stops signing")
+		}
+		afterRotation, err := client.Webhooks.Endpoints.Get(ctx, created.ID)
+		if err != nil {
+			return "", fmt.Errorf("get after rotate: %w", err)
+		}
+		if afterRotation.SecretHint == hintBefore {
+			return "", errors.New("the secret hint did not change, so the secret may not have")
+		}
+		done = append(done, "secret rotated")
+
+		delivery, err := client.Webhooks.Endpoints.SendTest(ctx, created.ID)
+		if err != nil {
+			return "", fmt.Errorf("send test: %w", err)
+		}
+		done = append(done, "test delivery "+delivery.ID)
+
+		if err := client.Webhooks.Endpoints.Delete(ctx, created.ID); err != nil {
+			return "", fmt.Errorf("delete: %w", err)
+		}
+		deleted = true
+		done = append(done, "deleted")
+		if _, err := client.Webhooks.Endpoints.Get(ctx, created.ID); err == nil {
+			return "", errors.New("the endpoint is still readable after delete")
+		}
+		done = append(done, "gone")
+
+		return strings.Join(done, ", "), nil
+	})
+
 	if image := os.Getenv("CHECKSLIP_SMOKE_IMAGE"); image != "" {
 		step("wallet slip image (1 credit)", func() (string, error) {
 			f, err := os.Open(image) //nolint:gosec // operator-supplied path
