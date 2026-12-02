@@ -222,6 +222,10 @@ type SlipCheckedData struct {
 	ClientReference *string      `json:"client_reference"`
 	Slip            *Slip        `json:"slip,omitempty"`
 	DuplicateOf     *DuplicateOf `json:"duplicate_of,omitempty"`
+	// CheckedElsewhere is no longer used; new messages do not have it. You
+	// may see it only when a message first sent before 9 Nov 2026 is sent
+	// again. Do not base any decision on it.
+	CheckedElsewhere *bool `json:"checked_elsewhere,omitempty"`
 	// ResolvedAfterPending is always false today: no lookup is answered
 	// PENDING, so none is resolved after one. The field stays in the payload,
 	// and required, so code that reads it keeps working.
