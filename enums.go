@@ -10,7 +10,7 @@ type Outcome string
 // values appear in the lookup history and in webhooks for lookups the API
 // answered with an error.
 const (
-	// OutcomeFound means the transfer was found in the banking system. This is
+	// OutcomeFound means the transfer was found at the source. This is
 	// the only outcome that uses a credit.
 	OutcomeFound Outcome = "FOUND"
 	// OutcomeNotFound means no transfer matching this slip at the time of the lookup.
@@ -20,7 +20,7 @@ const (
 	// and found it; DuplicateOf points at the check that first found it.
 	OutcomeDuplicate Outcome = "DUPLICATE"
 	// OutcomePending is not in use yet. A lookup is answered in one call, so
-	// when the bank does not show the transfer the API answers with a 503
+	// when the source does not show the transfer the API answers with a 503
 	// UNAVAILABLE error and does not look again.
 	//
 	// The value stays in the type, so existing code still compiles.

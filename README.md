@@ -4,7 +4,7 @@
 
 The official Go client for the [Checkslip](https://checkslip.com) API.
 
-Checkslip looks up a Thai bank transfer from its slip. You send the QR text printed on the slip, or a picture of the slip, and Checkslip asks the banking system for the transfer and returns that data. Checkslip reports what the sending bank holds, as far as it shows it. Whether to accept the payment is up to you, so compare the amount, the receiver and the time with your order.
+Checkslip looks up Thai transfer slips. You send the QR text printed on the slip, or a picture of the slip, and Checkslip asks the source for the transfer and returns that data. Checkslip reports what the source holds, as far as it shows it. Whether to accept the payment is up to you, so compare the amount, the receiver and the time with your order.
 
 The SDK needs Go 1.22 or later and has no dependencies outside the standard library.
 
@@ -70,7 +70,7 @@ defer f.Close()
 res, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{Image: f})
 ```
 
-A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the bank does not show the transfer you get a 503 `UNAVAILABLE` error instead.
+A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the source does not show the transfer you get a 503 `UNAVAILABLE` error instead.
 
 ## What the client covers
 
@@ -120,12 +120,12 @@ The helpers are `IsRateLimited`, `IsUnauthenticated`, `IsForbidden`, `IsNotFound
 
 ### No definite answer (503 `UNAVAILABLE`)
 
-A lookup the banking system does not settle comes back as a 503 with code `UNAVAILABLE`, and uses no credit. `apiErr.Reason` says why:
+A lookup the source does not settle comes back as a 503 with code `UNAVAILABLE`, and uses no credit. `apiErr.Reason` says why:
 
 | `Reason` | What it means | `Retry-After` |
 | --- | --- | --- |
 | `checkslip.ReasonNotSeen` | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
-| `checkslip.ReasonSourceDown` | No usable answer from the banking system. | 30 s |
+| `checkslip.ReasonSourceDown` | No usable answer from the source. | 30 s |
 
 Handle an empty or unknown reason like `ReasonSourceDown`. An `UNAVAILABLE` that comes from a failure of ours carries no reason at all, and the API can add words this version of the client does not know.
 

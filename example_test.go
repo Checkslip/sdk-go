@@ -65,7 +65,7 @@ func ExampleSlipsService_Lookup() {
 	}
 	switch res.Outcome {
 	case checkslip.OutcomeFound:
-		// The bank returned the transfer. Compare it with your order
+		// The source returned the transfer. Compare it with your order
 		// before you accept the payment.
 		fmt.Println(res.Outcome, res.Slip.TransRef, res.Slip.Amount, *res.Slip.Receiver.Account)
 	default:
