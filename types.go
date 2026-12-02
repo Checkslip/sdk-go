@@ -122,10 +122,11 @@ type Party struct {
 	NameEN *string `json:"name_en"`
 	// Account is the last 4 digits of the account as the bank shows them. It
 	// can be nil when the bank sends no number, or when the data was erased
-	// (see Slip.NamesErased). When kind is WALLET, it is the last 4 digits of
-	// the wallet's phone number. Different accounts can share the same last 4
-	// digits, so do not use it on its own to identify an account. Read it only
-	// when it is present.
+	// (see Slip.NamesErased). Different accounts can share the same last 4
+	// digits, so do not use it on its own to identify an account.
+	//
+	// When kind is WALLET, it is the last 4 digits of the wallet's phone
+	// number.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
@@ -136,12 +137,14 @@ type Party struct {
 	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
 	// value. It can be nil when the bank shows no digit, or when the data was
 	// erased (see Slip.NamesErased). Do not use it on its own to identify an
-	// account. When kind is WALLET, this is the wallet's phone number with
-	// digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the
-	// digits you see are the ones its source shows, and we never add one. It
-	// is nil when the source sends no number, or sends one that is not a
-	// 10-digit phone number, because we never guess the missing digits. Read
-	// it only when it is present.
+	// account.
+	//
+	// When kind is WALLET, this is the wallet's phone number with digits
+	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
+	// you see are the ones its source shows, and we never add one. It is nil
+	// when the source sends no number, or sends one that is not a 10-digit
+	// phone number, because we never guess the missing digits. Read it only
+	// when it is present.
 	AccountMasked *string `json:"account_masked"`
 }
 
@@ -160,10 +163,12 @@ type Receiver struct {
 	// Account is the last 4 digits of the receiver's account as the bank shows
 	// them. It can be nil when the bank sends no number, when kind is neither
 	// BANK_ACCOUNT nor WALLET because the destination is not an account, or
-	// when the data was erased (see Slip.NamesErased). When kind is WALLET, it
-	// is the last 4 digits of the wallet's phone number. Different accounts
-	// can share the same last 4 digits, so do not use it on its own to
-	// identify an account. Read it only when it is present.
+	// when the data was erased (see Slip.NamesErased). Different accounts can
+	// share the same last 4 digits, so do not use it on its own to identify an
+	// account.
+	//
+	// When kind is WALLET, it is the last 4 digits of the wallet's phone
+	// number.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
@@ -174,13 +179,14 @@ type Receiver struct {
 	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
 	// value. It can be nil when the bank shows no digit, when kind is neither
 	// BANK_ACCOUNT nor WALLET, or when the data was erased (see
-	// Slip.NamesErased). Do not use it on its own to identify an account. When
-	// kind is WALLET, this is the wallet's phone number with digits hidden, in
-	// the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are
-	// the ones its source shows, and we never add one. It is nil when the
-	// source sends no number, or sends one that is not a 10-digit phone
-	// number, because we never guess the missing digits. Read it only when it
-	// is present.
+	// Slip.NamesErased). Do not use it on its own to identify an account.
+	//
+	// When kind is WALLET, this is the wallet's phone number with digits
+	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
+	// you see are the ones its source shows, and we never add one. It is nil
+	// when the source sends no number, or sends one that is not a 10-digit
+	// phone number, because we never guess the missing digits. Read it only
+	// when it is present.
 	AccountMasked *string `json:"account_masked"`
 }
 
