@@ -1,9 +1,21 @@
 package checkslip
 
-// The API may add enum values over time. Every enum here is a string type,
-// so an unknown value still decodes; handle it like a default case.
+// The API may add enum values over time. Every enum here is a string type, so
+// an unknown value still decodes. Treat one as the safe side of whatever the
+// enum decides, not as a value you recognise: "handle it like a default case"
+// is what this said before, and a default case that falls through to the
+// success path is how an unknown outcome gets taken for a payment.
 
 // Outcome is the result of one slip lookup.
+//
+// The set is open: the API can add a value here later. Treat a value your code
+// does not know as not FOUND; it does not say the transfer happened. Test for
+// OutcomeFound, because a test written against OutcomeNotFound lets a new
+// value count as a payment.
+//
+//	if check.Outcome == checkslip.OutcomeFound {
+//		// the source showed the transfer
+//	}
 type Outcome string
 
 // Outcomes. Lookup returns FOUND, NOT_FOUND or DUPLICATE; the other
