@@ -30,7 +30,13 @@ jobs:
           ref: ${{ inputs.tag || github.event.release.tag_name }}
           persist-credentials: false
 
-      - name: CI passed on this commit
+      # What this step canNOT stop: the module being fetchable. The Go
+      # module proxy serves any tag on first request, so the version is
+      # public as soon as release-please tags it. Measured 3 Dec 2026: this
+      # step refused v0.11.1 and proxy.golang.org served it anyway, at hash
+      # 14c864a09, the merge commit of that release. What it does stop is
+      # warming the proxy, which only makes someone's first fetch slower.
+      - name: CI passed on this commit (the module proxy serves the tag anyway)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
