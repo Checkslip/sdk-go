@@ -43,3 +43,22 @@ jobs:
           CHECKSLIP_CONTRACTS_REPO: ${{ secrets.CHECKSLIP_CONTRACTS_REPO }}
           CHECKSLIP_PR_IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
         run: python3 -I scripts/wording-ci.py .
+
+  readme-parity:
+    name: Both READMEs carry the same structure
+    runs-on: ubuntu-latest
+    # Needs no secret: it compares this repository's two READMEs against each
+    # other, so it also runs on a fork's pull request.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compare README.md with README.th.md
+        # --control plants a real gap of each kind in a copy first and requires
+        # the gate to report it. A gate that says "no difference" is only worth
+        # reading if it has just shown it can see one, and this gate was blind
+        # twice before it was vendored here.
+        run: python3 -I scripts/readme-parity.py --control
