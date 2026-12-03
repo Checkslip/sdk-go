@@ -75,7 +75,7 @@ type UnavailableReason string
 // Reasons a lookup can be UNAVAILABLE. The Retry-After the API sends differs
 // by reason.
 const (
-	// ReasonNotSeen means the banking system does not show this transfer at
+	// ReasonNotSeen means that, for a bank slip, the bank does not show this transfer at
 	// the time of the lookup. A transfer made moments ago may not be there
 	// yet.
 	ReasonNotSeen UnavailableReason = "NOT_SEEN"
