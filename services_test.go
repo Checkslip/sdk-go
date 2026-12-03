@@ -365,3 +365,51 @@ func TestDeliveryCarriesTheLookupID(t *testing.T) {
 		t.Errorf("request_id = %v", d.RequestID)
 	}
 }
+
+// The wallets the banks list carries, in both shapes the SDK can meet: the
+// field present, and the field absent. Absent is not hypothetical — the route
+// answered without it until the deploy that added it, and a self-hosted
+// service can be older than the library for a long time. It has to read as no
+// wallets rather than as an error, and nil is go's empty list.
+func TestBanksWallets(t *testing.T) {
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/banks", status: 200,
+			body: `{"items":[{"code":"KBANK","bot_code":"004","name_th":"กสิกรไทย","name_en":"Kasikornbank","supported_since":"2026-10-01","landing_page":true,"lookback_days":30}],"wallets":[{"code":"TRUEMONEY","name_th":"ทรูมันนี่ วอลเล็ท","name_en":"TrueMoney Wallet","supported_since":"2026-12-02","lookback_days":null}]}`},
+	))
+	ctx := context.Background()
+
+	wallets, err := c.Banks.Wallets(ctx)
+	if err != nil || len(wallets) != 1 {
+		t.Fatalf("wallets %+v %v", wallets, err)
+	}
+	w := wallets[0]
+	if w.Code != "TRUEMONEY" || w.NameEN != "TrueMoney Wallet" {
+		t.Errorf("wallet %+v", w)
+	}
+	if w.SupportedSince != (Date{2026, time.December, 2}) {
+		t.Errorf("supported_since %v", w.SupportedSince)
+	}
+	// null means nobody has measured it, which is not zero days.
+	if w.LookbackDays != nil {
+		t.Errorf("lookback_days = %v, want nil", *w.LookbackDays)
+	}
+	// The same answer still hands back the banks only.
+	banks, err := c.Banks.List(ctx)
+	if err != nil || len(banks) != 1 || banks[0].Code != "KBANK" {
+		t.Fatalf("banks %+v %v", banks, err)
+	}
+}
+
+func TestBanksWalletsFieldAbsent(t *testing.T) {
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/banks", status: 200,
+			body: `{"items":[{"code":"KBANK","bot_code":"004","name_th":"กสิกรไทย","name_en":"Kasikornbank","supported_since":"2026-10-01","landing_page":true,"lookback_days":30}]}`},
+	))
+	wallets, err := c.Banks.Wallets(context.Background())
+	if err != nil {
+		t.Fatalf("a banks answer without the wallets field must not be an error: %v", err)
+	}
+	if len(wallets) != 0 {
+		t.Errorf("wallets = %+v, want none", wallets)
+	}
+}

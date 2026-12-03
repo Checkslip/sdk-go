@@ -18,13 +18,16 @@ const contractTestQR = "00330006000001010306902126302105340875102TH9104F86F"
 // They exist so the four SDKs cannot drift apart again.
 
 // canonicalNames is every resource.method from the table, spelled the Go way:
-// 39 API operations, 9 ListAll iterators and the local Webhooks.Verify.
+// 39 API operations, 9 ListAll iterators and the local Webhooks.Verify, plus
+// Banks.Wallets, which is a second reading of one of those operations rather
+// than a fortieth: GET /api/banks answers with the banks and the wallets, and
+// each method hands back one of the two lists.
 // Audit checkpoints, chain checks and signing keys left the customer API on
 // 9 Nov 2026 (audit contract 0.8.0), so they are not here.
 var canonicalNames = []string{
 	"Slips.Lookup", "Slips.Get", "Slips.List", "Slips.ListAll", "Slips.Counts",
 	"Slips.Exports.Create", "Slips.Exports.Get", "Slips.Exports.DownloadPart",
-	"Banks.List",
+	"Banks.List", "Banks.Wallets",
 	"Billing.Balance.Get",
 	"Billing.Info.Get", "Billing.Info.Update",
 	"Billing.Packages.List",
@@ -101,8 +104,8 @@ func walkServices(t *testing.T) []string {
 }
 
 func TestNamingParity(t *testing.T) {
-	if len(canonicalNames) != 49 {
-		t.Fatalf("canonical list has %d names, want 49", len(canonicalNames))
+	if len(canonicalNames) != 50 {
+		t.Fatalf("canonical list has %d names, want 50", len(canonicalNames))
 	}
 	found := walkServices(t)
 	if len(found) == 0 {
