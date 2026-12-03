@@ -2,7 +2,7 @@
 
 [ภาษาไทย](README.th.md) · [API docs](https://checkslip.com/en/docs) · [API reference](https://checkslip.com/en/docs/reference) · [Go reference](https://pkg.go.dev/github.com/Checkslip/sdk-go)
 
-The official Go client for the [Checkslip](https://checkslip.com) API.
+The official Go client for Checkslip's [slip lookup API](https://checkslip.com).
 
 Checkslip looks up Thai transfer slips. You send the QR text printed on the slip, or a picture of the slip, and Checkslip asks the source for the transfer and returns that data. Checkslip reports what the source holds, as far as it shows it. Whether to accept the payment is up to you, so compare the amount, the receiver and the time with your order.
 
