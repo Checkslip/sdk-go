@@ -71,7 +71,7 @@ defer f.Close()
 res, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{Image: f})
 ```
 
-การค้นรายการโอนกับต้นทางจบในครั้งเดียว `Lookup` จึงไม่คืน `OutcomePending` และ `res.RetryAfter` เป็น 0 เสมอ · `RetryAfter` ถูกทำเครื่องหมาย deprecated ไว้ แต่ยังคงอยู่สำหรับโค้ดที่อ่านค่านี้ · ถ้าต้นทางไม่แสดงรายการ ณ เวลาที่ถาม หรือไม่ให้คำตอบที่ใช้ได้ จะได้ error 503 `UNAVAILABLE` แทน
+การตรวจสอบรายการโอนกับต้นทางจบในครั้งเดียว `Lookup` จึงไม่คืน `OutcomePending` และ `res.RetryAfter` เป็น 0 เสมอ · `RetryAfter` ถูกทำเครื่องหมาย deprecated ไว้ แต่ยังคงอยู่สำหรับโค้ดที่อ่านค่านี้ · ถ้าต้นทางไม่แสดงรายการ ณ เวลาที่ถาม หรือไม่ให้คำตอบที่ใช้ได้ จะได้ error 503 `UNAVAILABLE` แทน
 
 ## ฟังก์ชันที่มี
 
