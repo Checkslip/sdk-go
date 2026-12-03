@@ -155,7 +155,8 @@ type Party struct {
 	// you see are the ones its source shows, and we never add one. It is nil
 	// when the source sends no number, or sends one that is not a 10-digit
 	// phone number, because we never guess the missing digits. Read it only
-	// when it is present.
+	// when it is present. For any other kind (a word your code does not know),
+	// do not read it as an account number or a phone number.
 	AccountMasked *string `json:"account_masked"`
 }
 
@@ -199,9 +200,10 @@ type Receiver struct {
 	// number. Which digits, and how many, depends on the account holder's
 	// bank, because each bank hides different digits, for example
 	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
-	// value. It can be nil when the bank shows no digit, when kind is neither
-	// BANK_ACCOUNT nor WALLET, or when the data was erased (see
-	// Slip.NamesErased). Do not use it on its own to identify an account.
+	// value. It can be nil when the bank shows no digit, or when the data was
+	// erased (see Slip.NamesErased), and it is always nil when kind is neither
+	// BANK_ACCOUNT nor WALLET, because the destination is not an account. Do
+	// not use it on its own to identify an account.
 	//
 	// When kind is WALLET, this is the wallet's phone number with digits
 	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
