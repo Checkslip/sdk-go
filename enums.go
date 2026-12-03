@@ -32,8 +32,9 @@ const (
 	// and found it; DuplicateOf points at the check that first found it.
 	OutcomeDuplicate Outcome = "DUPLICATE"
 	// OutcomePending is not in use yet. A lookup is answered in one call, so
-	// when the source does not show the transfer the API answers with a 503
-	// UNAVAILABLE error and does not look again.
+	// when the source does not show the transfer, or does not give a usable
+	// answer, the API answers with a 503 UNAVAILABLE error and does not look
+	// again.
 	//
 	// The value stays in the type, so existing code still compiles.
 	OutcomePending Outcome = "PENDING"
