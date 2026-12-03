@@ -1,6 +1,6 @@
 # Checkslip Go SDK
 
-[ภาษาไทย](README.th.md) · [API docs](https://checkslip.com/docs) · [API reference](https://checkslip.com/docs/reference) · [Go reference](https://pkg.go.dev/github.com/Checkslip/sdk-go)
+[ภาษาไทย](README.th.md) · [API docs](https://checkslip.com/en/docs) · [API reference](https://checkslip.com/en/docs/reference) · [Go reference](https://pkg.go.dev/github.com/Checkslip/sdk-go)
 
 The official Go client for the [Checkslip](https://checkslip.com) API.
 
