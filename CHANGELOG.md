@@ -9,13 +9,17 @@ All notable changes to this module are listed here. The format follows
 
 ### Features
 
-* read the supported wallets from the banks list ([c4ae861](https://github.com/Checkslip/sdk-go/commit/c4ae86184d0e3daa5b213cdda75b1196e6f41b87))
 * read the supported wallets from the banks list ([252485a](https://github.com/Checkslip/sdk-go/commit/252485a21d2f2d65f188b565434075cf7f32a7b0))
 
 
 ### Bug Fixes
 
 * say the name is nil per script, not per slip ([cb75ce1](https://github.com/Checkslip/sdk-go/commit/cb75ce11f3e688867d6605e3d0e9e54b980c922e))
+
+
+### Documentation
+
+* when `Kind` is `WALLET`, `AccountMasked` is the wallet's phone number with digits hidden, for example 087-xxx-7711, not an account number, so do not label it to your users as one
 
 ## [0.12.0](https://github.com/Checkslip/sdk-go/compare/v0.11.1...v0.12.0) (2026-12-03)
 
