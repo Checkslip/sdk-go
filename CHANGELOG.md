@@ -4,6 +4,18 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.12.0](https://github.com/Checkslip/sdk-go/compare/v0.11.1...v0.12.0) (2026-12-03)
+
+
+### Features
+
+* read the English description of a webhook event type ([27c09d8](https://github.com/Checkslip/sdk-go/commit/27c09d8d9e090a289bf23518a219d5c51e4d8b93))
+
+
+### Bug Fixes
+
+* say how far the names in a FOUND row go ([77c6e83](https://github.com/Checkslip/sdk-go/commit/77c6e83c31b36fe44fca5e50b693a24632fe3170))
+
 ## [0.11.1](https://github.com/Checkslip/sdk-go/compare/v0.11.0...v0.11.1) (2026-12-03)
 
 
