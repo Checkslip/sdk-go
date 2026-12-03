@@ -226,7 +226,7 @@ func TestEnvelopeUnwrapping(t *testing.T) {
 
 	t.Run("event types unwrap", func(t *testing.T) {
 		c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-			writeJSON(w, 200, `{"items":[{"type":"slip.checked","description":"d","subscribable":true}]}`)
+			writeJSON(w, 200, `{"items":[{"type":"slip.checked","description":"d","description_en":"d","subscribable":true}]}`)
 		})
 		ets, err := c.Webhooks.EventTypes.List(context.Background())
 		if err != nil || len(ets) != 1 {
