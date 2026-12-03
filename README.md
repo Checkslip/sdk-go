@@ -70,7 +70,7 @@ defer f.Close()
 res, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{Image: f})
 ```
 
-A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the source does not show the transfer you get a 503 `UNAVAILABLE` error instead.
+A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the source does not show the transfer, or does not give a usable answer, you get a 503 `UNAVAILABLE` error instead.
 
 ## What the client covers
 
