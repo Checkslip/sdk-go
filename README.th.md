@@ -2,7 +2,7 @@
 
 [English](README.md) · [เอกสาร API](https://checkslip.com/docs) · [API reference](https://checkslip.com/docs/reference) · [Go reference](https://pkg.go.dev/github.com/Checkslip/sdk-go)
 
-ไลบรารี Go อย่างเป็นทางการสำหรับ API ของ [Checkslip](https://checkslip.com)
+ไลบรารี Go อย่างเป็นทางการสำหรับ [API ตรวจสลิป](https://checkslip.com) ของ Checkslip
 
 Checkslip ดึงข้อมูลรายการโอนเงินจากสลิปโอนเงินของไทย คุณส่งข้อความ QR บนสลิปหรือรูปสลิปเข้ามา Checkslip จะถามต้นทางถึงรายการโอนนั้น แล้วส่งข้อมูลที่ต้นทางมีกลับไปให้ เท่าที่ต้นทางแสดง การจะรับชำระหรือไม่เป็นการตัดสินใจของคุณ ให้เทียบยอดเงิน บัญชีผู้รับ และเวลาโอนกับคำสั่งซื้อของคุณเอง
 
