@@ -124,7 +124,7 @@ A lookup the source does not settle comes back as a 503 with code `UNAVAILABLE`,
 
 | `Reason` | What it means | `Retry-After` |
 | --- | --- | --- |
-| `checkslip.ReasonNotSeen` | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
+| `checkslip.ReasonNotSeen` | For a bank slip, the bank does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
 | `checkslip.ReasonSourceDown` | No usable answer from the source. | 30 s |
 
 Handle an empty or unknown reason like `ReasonSourceDown`. An `UNAVAILABLE` that comes from a failure of ours carries no reason at all, and the API can add words this version of the client does not know.
