@@ -225,7 +225,7 @@ func TestWebhookEndpointsAndDeliveries(t *testing.T) {
 					t.Errorf("deliveries query %v", r.URL.Query())
 				}
 			}},
-		route{method: "GET", path: "/api/webhooks/event-types", status: 200, body: `{"items":[{"type":"slip.checked","description":"d","subscribable":true}]}`},
+		route{method: "GET", path: "/api/webhooks/event-types", status: 200, body: `{"items":[{"type":"slip.checked","description":"d","description_en":"d","subscribable":true}]}`},
 	))
 	ctx := context.Background()
 

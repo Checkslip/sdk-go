@@ -25,8 +25,12 @@ type WebhookEventTypesService struct{ c *Client }
 
 // EventTypeInfo describes one webhook event type.
 type EventTypeInfo struct {
-	Type        EventType `json:"type"`
-	Description string    `json:"description"`
+	Type EventType `json:"type"`
+	// Description is a description of this type, in Thai. The English one is
+	// in DescriptionEN.
+	Description string `json:"description"`
+	// DescriptionEN is the same description as Description, in English.
+	DescriptionEN string `json:"description_en"`
 	// Subscribable reports whether the type can be listed in an
 	// endpoint's EventTypes.
 	Subscribable bool `json:"subscribable"`
