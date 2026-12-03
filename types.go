@@ -127,13 +127,17 @@ type Party struct {
 	// the names were erased (see Slip.NamesErased), and always when Kind is
 	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the account as the source shows them. It
-	// can be nil when the bank sends no number, or when the data was erased
-	// (see Slip.NamesErased). Different accounts can share the same last 4
-	// digits, so do not use it on its own to identify an account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the account
+	// as the bank shows them; nil when the bank sends no number. When kind is
+	// WALLET, it is the last 4 digits of the wallet's phone number; nil when
+	// the source sends no number. These digits are the last 4 of a phone
+	// number, not of an account number, so do not label them to your users as
+	// an account number. For any other kind (a word your code does not know),
+	// do not read it as an account number or a phone number.
 	//
-	// When kind is WALLET, it is the last 4 digits of the wallet's phone
-	// number.
+	// It can also be nil when the data was erased (see Slip.NamesErased).
+	// Different accounts can share the same last 4 digits, so do not use it on
+	// its own to identify an account.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
@@ -175,15 +179,18 @@ type Receiver struct {
 	// the names were erased (see Slip.NamesErased), and always when Kind is
 	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the receiver's account as the source shows
-	// them. It can be nil when the bank sends no number, when kind is neither
-	// BANK_ACCOUNT nor WALLET because the destination is not an account, or
-	// when the data was erased (see Slip.NamesErased). Different accounts can
-	// share the same last 4 digits, so do not use it on its own to identify an
-	// account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the
+	// receiver's account as the bank shows them; nil when the bank sends no
+	// number. When kind is WALLET, it is the last 4 digits of the wallet's
+	// phone number; nil when the source sends no number. These digits are the
+	// last 4 of a phone number, not of an account number, so do not label them
+	// to your users as an account number. For any other kind (BILL_PAYMENT,
+	// NOT_BANK_ACCOUNT, or a word your code does not know) it is always nil,
+	// because the destination is not an account.
 	//
-	// When kind is WALLET, it is the last 4 digits of the wallet's phone
-	// number.
+	// It can also be nil when the data was erased (see Slip.NamesErased).
+	// Different accounts can share the same last 4 digits, so do not use it on
+	// its own to identify an account.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
