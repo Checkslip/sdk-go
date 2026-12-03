@@ -100,7 +100,7 @@ type Error struct {
 	// Reason is only sent with a 503 UNAVAILABLE, and says why that lookup
 	// has not settled whether a matching transfer exists. It is empty on
 	// every other error, and on an UNAVAILABLE that comes from a failure of
-	// ours rather than of the banking system; handle an empty or unknown
+	// ours rather than of the source; handle an empty or unknown
 	// value like ReasonSourceDown.
 	Reason UnavailableReason
 	// Type is the problem type URI, a page that explains the error.

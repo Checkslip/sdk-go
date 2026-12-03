@@ -262,9 +262,9 @@ type DuplicateOf struct {
 
 // SlipCheck is the answer to Slips.Lookup.
 //
-// The API returns what the sending bank holds. Whether the payment is
-// acceptable for your order is your decision: compare at least Amount,
-// Receiver and TransferredAt with what you expected.
+// Checkslip returns what the source that issued the slip holds. Whether the
+// payment is acceptable for your order is your decision: compare at least
+// Amount, Receiver and TransferredAt with what you expected.
 type SlipCheck struct {
 	// RequestID identifies this lookup. Read it again with Slips.Get.
 	RequestID string `json:"request_id"`
