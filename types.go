@@ -268,7 +268,12 @@ type DuplicateOf struct {
 type SlipCheck struct {
 	// RequestID identifies this lookup. Read it again with Slips.Get.
 	RequestID string `json:"request_id"`
-	// Outcome is FOUND, NOT_FOUND or DUPLICATE.
+	// Outcome is this answer's result: FOUND, NOT_FOUND or DUPLICATE.
+	// Other outcomes arrive as errors rather than as an answer, and PENDING
+	// is reserved but not returned. The set is open: the API can add an
+	// answer word at any time, so treat a value your code does not know as
+	// not FOUND rather than accepting the payment. See the Outcome type for
+	// the full set.
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
 	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
@@ -307,7 +312,10 @@ type SlipCheck struct {
 
 // SlipCheckRecord is one row of the lookup history.
 type SlipCheckRecord struct {
-	RequestID string    `json:"request_id"`
+	RequestID string `json:"request_id"`
+	// Outcome is the result this row recorded. History keeps every outcome,
+	// so this field can carry words an answer never returns, and the set is
+	// open. See the Outcome type.
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
 	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
