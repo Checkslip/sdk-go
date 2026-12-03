@@ -21,12 +21,11 @@ All notable changes to this module are listed here. The format follows
 
 ### Bug Fixes
 
-* and not docs: on purpose. Four past docs: commits in this repo ([dee7b7b](https://github.com/Checkslip/sdk-go/commit/dee7b7b57120eae72f13fa79a909c8166cbe3744))
 * do not tell a Thai reader the transfer will show up later ([66580ee](https://github.com/Checkslip/sdk-go/commit/66580ee322f3614e8b14cbc54d31459d7409ecb1))
-* finish the Thai sentence the first pass changed in half ([49bccdb](https://github.com/Checkslip/sdk-go/commit/49bccdbad6f3797de155a90151e0a5e3b6b2631c))
+* finish a Thai sentence that had been only half changed ([49bccdb](https://github.com/Checkslip/sdk-go/commit/49bccdbad6f3797de155a90151e0a5e3b6b2631c))
 * give the lookup one Thai name, and both reasons for a 503 ([ad1a8bb](https://github.com/Checkslip/sdk-go/commit/ad1a8bb5e9620c160e4328b26ef84ca4e804a7a8))
 * name both reasons a lookup can answer 503 ([84329dd](https://github.com/Checkslip/sdk-go/commit/84329dd1ab72f1408cdc4957a488922da3ef70f6))
-* one Thai name for a lookup, superseding above ([765513e](https://github.com/Checkslip/sdk-go/commit/765513e0c617c6759694788332fc3ff96763b29a))
+* use the API's own Thai word for a lookup in the Thai docs ([765513e](https://github.com/Checkslip/sdk-go/commit/765513e0c617c6759694788332fc3ff96763b29a))
 * OutcomeUnavailable doc names the source, matching rust and php ([402c3ee](https://github.com/Checkslip/sdk-go/commit/402c3ee81bfda9dfb606bc19956ac801cf53cfbe))
 * say an unknown outcome is not a payment, and name the source ([584b756](https://github.com/Checkslip/sdk-go/commit/584b756eba834fd4d08178cc8938b4f09bdcfdb8))
 * say both outcome sets are open, and why one is wider ([dee7b7b](https://github.com/Checkslip/sdk-go/commit/dee7b7b57120eae72f13fa79a909c8166cbe3744))
