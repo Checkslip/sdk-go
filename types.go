@@ -118,14 +118,14 @@ type Party struct {
 	// for a bank account.
 	Wallet *Wallet `json:"wallet,omitempty"`
 	// NameTH is the name in Thai as the source returned it, usually
-	// shortened. It is nil when the source sends no name, when the names were
-	// erased (see Slip.NamesErased), and always when Kind is WALLET, because
-	// a wallet slip carries no names.
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameTH *string `json:"name_th"`
 	// NameEN is the name in English as the source returned it, usually
-	// shortened. It is nil when the source sends no name, when the names were
-	// erased (see Slip.NamesErased), and always when Kind is WALLET, because
-	// a wallet slip carries no names.
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
 	// Account is the last 4 digits of the account as the source shows them. It
 	// can be nil when the bank sends no number, or when the data was erased
@@ -166,14 +166,14 @@ type Receiver struct {
 	// nil for every other kind.
 	Wallet *Wallet `json:"wallet,omitempty"`
 	// NameTH is the name in Thai as the source returned it, usually
-	// shortened. It is nil when the source sends no name, when the names were
-	// erased (see Slip.NamesErased), and always when Kind is WALLET, because
-	// a wallet slip carries no names.
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameTH *string `json:"name_th"`
 	// NameEN is the name in English as the source returned it, usually
-	// shortened. It is nil when the source sends no name, when the names were
-	// erased (see Slip.NamesErased), and always when Kind is WALLET, because
-	// a wallet slip carries no names.
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
 	// Account is the last 4 digits of the receiver's account as the source shows
 	// them. It can be nil when the bank sends no number, when kind is neither
