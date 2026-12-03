@@ -38,8 +38,8 @@ const (
 	//
 	// The value stays in the type, so existing code still compiles.
 	OutcomePending Outcome = "PENDING"
-	// OutcomeUnavailable means there is no definite answer from the banking
-	// system right now. No credit is used.
+	// OutcomeUnavailable means there is no definite answer from the source
+	// right now. No credit is used.
 	OutcomeUnavailable Outcome = "UNAVAILABLE"
 	// OutcomeInvalidQR means the QR text could not be read as a slip QR.
 	OutcomeInvalidQR Outcome = "INVALID_QR"
