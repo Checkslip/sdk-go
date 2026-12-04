@@ -107,12 +107,6 @@ type Party struct {
 	// Bank is this side's bank, and nil when Kind is WALLET, because the
 	// money is in a wallet, not at a bank. Check Kind, or check this field
 	// against nil, before reading it, and read Wallet instead.
-	//
-	// It used to be a Bank rather than a *Bank, which could not tell the
-	// API's null apart from a bank whose fields happened to be empty: a
-	// wallet slip arrived as an empty Bank with an empty Code, and
-	// encoding/json reported nothing. Receiver.Bank, which describes the
-	// same thing, was already a pointer.
 	Bank *Bank `json:"bank"`
 	// Wallet is this side's wallet, set only when Kind is WALLET. It is nil
 	// for a bank account.
