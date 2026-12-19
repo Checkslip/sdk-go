@@ -39,8 +39,12 @@ a counter-probe by shape, and a reader holding that call needs it. A clause
 saying the finding was measured rather than argued is methodology defending
 itself, and goes to the pull request.
 
-A published note cannot be corrected afterwards. It is frozen as what was said
-that day, which is why this is a rule and not a habit.
+The copy inside a published package is frozen at that version and cannot be
+corrected. The GitHub release page can be: release-please publishes it from the
+same text, and `tools/sdk-gate/sdk-release-wording.py --apply` rewrites it, but
+editing a published release needs pm's approval every time. So part of a wrong
+note stays wrong for good and the rest costs an approval round, which is why it
+has to be right before it ships.
 
 ## How it works
 
