@@ -380,14 +380,20 @@ const (
 	ColumnSlipReceiverAccount     ExportColumn = "slip.receiver.account"
 )
 
-// Stream is one of the two record streams kept for audit.
+// Stream is a record stream of an evidence export. An export takes only
+// StreamAuditEvents.
 type Stream string
 
 // Streams.
 const (
-	// StreamAPIRequests holds one record per API request.
+	// StreamAPIRequests holds one record per API request. An evidence export
+	// does not take it, and asking for it fails.
+	//
+	// Deprecated: the API accepts only AUDIT_EVENTS; removed in the next
+	// breaking release.
 	StreamAPIRequests Stream = "API_REQUESTS"
-	// StreamAuditEvents holds one record per action on the account.
+	// StreamAuditEvents holds one record per action on the account. It is the
+	// only stream an evidence export takes.
 	StreamAuditEvents Stream = "AUDIT_EVENTS"
 )
 
