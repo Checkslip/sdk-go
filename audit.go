@@ -246,33 +246,61 @@ type CreateEvidenceExportParams struct {
 // ExportCreator is who asked for an evidence file.
 type ExportCreator struct {
 	Type ActorType `json:"type"`
-	ID   *string   `json:"id,omitempty"`
+	// ID is who asked, as an opaque string: compare it as text, never parse
+	// it. For ActorUser it is the user id. For ActorAPIKey it is the API key
+	// id as the web app shows it. For other types it is nil or an opaque id.
+	ID *string `json:"id,omitempty"`
 }
 
 // ExportManifest describes a READY evidence file.
 type ExportManifest struct {
-	// Format is "checkslip-audit-export/3".
+	// Format is the version of the file layout. A new value means the lines
+	// of the file changed shape.
 	Format string `json:"format"`
-	// RecordCount is how many records the file holds.
+	// RecordCount is the number of records in the file: the lines before the
+	// manifest line.
 	RecordCount int64 `json:"record_count"`
-	// SHA256 covers every byte of the file before its last line.
-	SHA256    string `json:"sha256"`
-	SizeBytes int64  `json:"size_bytes"`
+	// SHA256 is the SHA-256 of every file byte before the manifest line, to
+	// check that a download is whole and unchanged. The same value comes in
+	// the Repr-Digest header of the download.
+	SHA256 string `json:"sha256"`
+	// SizeBytes is the size in bytes of the file before the manifest line
+	// (the same bytes the SHA256 covers).
+	SizeBytes int64 `json:"size_bytes"`
 }
 
 // EvidenceExport is an evidence file of the account.
 type EvidenceExport struct {
-	ExportID  string         `json:"export_id"`
-	State     ExportState    `json:"status"`
-	FromDay   Date           `json:"from_day"`
-	ToDay     Date           `json:"to_day"`
-	Streams   []Stream       `json:"streams"`
+	ExportID string `json:"export_id"`
+	// State is how far the file has got:
+	//
+	//   - QUEUED = waiting its turn.
+	//   - RUNNING = being built.
+	//   - READY = ready to download.
+	//   - FAILED = could not be built; request a new file with a new
+	//     Idempotency-Key.
+	//   - EXPIRED = the file was deleted after ExpiresAt; the manifest still
+	//     shows, the file can no longer be downloaded.
+	State ExportState `json:"status"`
+	// FromDay is the first UTC day of the requested range, included.
+	FromDay Date `json:"from_day"`
+	// ToDay is the last UTC day of the requested range, included.
+	ToDay Date `json:"to_day"`
+	// Streams is what the file holds. Today the only choice is the account
+	// activity (AUDIT_EVENTS).
+	Streams []Stream `json:"streams"`
+	// CreatedAt is when the file was requested.
 	CreatedAt time.Time      `json:"created_at"`
 	CreatedBy *ExportCreator `json:"created_by,omitempty"`
-	ReadyAt   *time.Time     `json:"ready_at,omitempty"`
-	// ExpiresAt is when the file is deleted. Download it before then.
-	ExpiresAt *time.Time      `json:"expires_at,omitempty"`
-	Manifest  *ExportManifest `json:"manifest,omitempty"`
+	// ReadyAt is when the file was finished. It is nil until the file is
+	// READY.
+	ReadyAt *time.Time `json:"ready_at,omitempty"`
+	// ExpiresAt: the file is deleted after this time, while the manifest
+	// stays; download it before then. It is nil until the export is READY.
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// Manifest is a summary of the file (record count, sha256 and size) to
+	// check that a download is whole. It is nil until the file is READY.
+	Manifest *ExportManifest `json:"manifest,omitempty"`
 }
 
 // Create starts building an evidence file. It returns at once with
