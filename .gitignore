@@ -4,3 +4,7 @@
 /dist/
 .idea/
 .vscode/
+
+# python bytecode from the gate scripts; a run would otherwise dirty the tree
+__pycache__/
+*.pyc
