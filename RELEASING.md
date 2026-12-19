@@ -20,6 +20,28 @@ a merge made in GitHub's web interface is committed as
 The `pre-commit` hook that enforces the rule lives in a working clone, not in
 CI, because commits reach `main` by routes that never touch one.
 
+## What a release note carries
+
+A `BREAKING CHANGE:` footer is lifted into its own ⚠ heading in `CHANGELOG.md`,
+so it is text a customer reads. It carries what a reader acts on: what broke,
+whether it touches them, the exact error they will see, and the reassurance when
+most readers are unaffected.
+
+How the break was measured belongs in the pull request instead. Which project the
+measurement ran in, and the counter-probe behind it, are written for a reviewer:
+where a test ran does not change a reader's answer, and "counter-probe" is our
+review vocabulary, not theirs.
+
+The test is not "no evidence in a note" but "nothing a reader cannot act on",
+and it is applied clause by clause rather than note by note, because one
+sentence can hold both. A clause naming which call still behaves the old way is
+a counter-probe by shape, and a reader holding that call needs it. A clause
+saying the finding was measured rather than argued is methodology defending
+itself, and goes to the pull request.
+
+A published note cannot be corrected afterwards. It is frozen as what was said
+that day, which is why this is a rule and not a habit.
+
 ## How it works
 
 1. Every merge to `main` updates a release pull request, opened by

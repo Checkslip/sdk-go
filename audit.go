@@ -293,13 +293,15 @@ type EvidenceExport struct {
 	CreatedAt time.Time      `json:"created_at"`
 	CreatedBy *ExportCreator `json:"created_by,omitempty"`
 	// ReadyAt is when the file was finished. It is nil until the file is
-	// READY.
+	// READY, and stays nil for a FAILED file.
 	ReadyAt *time.Time `json:"ready_at,omitempty"`
 	// ExpiresAt: the file is deleted after this time, while the manifest
-	// stays; download it before then. It is nil until the export is READY.
+	// stays; download it before then. It is nil until the file is READY, and
+	// stays nil for a FAILED file.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// Manifest is a summary of the file (record count, sha256 and size) to
-	// check that a download is whole. It is nil until the file is READY.
+	// check that a download is whole. It is nil until the file is READY, and
+	// stays nil for a FAILED file.
 	Manifest *ExportManifest `json:"manifest,omitempty"`
 }
 
