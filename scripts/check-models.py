@@ -314,6 +314,11 @@ INLINE_ALIASES = {
     "WebhookTestData": "TestMessage.allOf[1].properties.data",
     "CountSeries": "SlipCounts.properties.series.items",
     "SlipCountsPoint": "SlipCounts.properties.series.items",
+    # The row a truncated export stopped after. The document writes it inline
+    # on the field, so there is no schema name to match; go and rust call the
+    # type ExportLastRow, php SlipExportLastRow.
+    "ExportLastRow": "SlipExport.properties.truncated_after",
+    "SlipExportLastRow": "SlipExport.properties.truncated_after",
 }
 
 # Models that are the SDK's own construct, with no shape in the document to
