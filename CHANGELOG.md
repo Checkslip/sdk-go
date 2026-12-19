@@ -4,6 +4,17 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.15.0](https://github.com/Checkslip/sdk-go/compare/v0.14.1...v0.15.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **billing:** Order.Discount.Percent is now *int, not int. Code that reads it must check for nil, which is what a fixed-amount discount code sends.
+
+### Bug Fixes
+
+* **billing:** a fixed-amount discount code sends no percent ([c813ed1](https://github.com/Checkslip/sdk-go/commit/c813ed153515b298371e55269341233679cb1219))
+
 ## [0.14.1](https://github.com/Checkslip/sdk-go/compare/v0.14.0...v0.14.1) (2026-12-19)
 
 
