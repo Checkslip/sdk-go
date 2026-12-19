@@ -143,7 +143,7 @@ The client does not wait out a `Retry-After` longer than 60 seconds or longer th
 
 ## Idempotency
 
-`Slips.Lookup` always sends an `Idempotency-Key`. So do the calls the API requires one for: creating an evidence file, recovering, rotating a secret, sending a test and redelivering webhooks. When you do not pass a key, the client makes a random one and reuses it on its own retries. A lookup sent again with the same key returns the first answer and is never charged twice.
+`Slips.Lookup` always sends an `Idempotency-Key`. So do the calls the API requires one for: creating an evidence file, recovering, rotating a secret, sending a test and redelivering webhooks. When you do not pass a key, the client makes a random one and reuses it on its own retries. A lookup sent again with the same key returns the first answer and is never charged twice. A credit refusal (402) is not kept, so once the account has credit again, retry with the same key.
 
 Pass your own key when your program may resend the same request after a restart, for example a key built from your order number:
 
