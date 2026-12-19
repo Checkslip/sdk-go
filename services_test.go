@@ -68,7 +68,7 @@ func TestBillingUsageBanks(t *testing.T) {
 			}},
 		route{method: "GET", path: "/api/billing/orders/o1", status: 200, body: `{"id":"o1","code":"ORD-7K2M9-4PQR8","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"vat":{"satang":1302,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
 		route{method: "POST", path: "/api/billing/orders/o1/sync", status: 200, body: `{"id":"o1","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
-		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
+		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":"P1","items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
 		route{method: "GET", path: "/api/billing/receipts/rc1", status: 200, body: `{"id":"rc1","receipt_no":"RC-202611-0001","seller":{"name":"S"},"vat":{"rate_bp":700,"base":{"satang":100,"currency":"THB"},"amount":{"satang":7,"currency":"THB"}},"lines":[{"description":"d","quantity":1,"amount":{"satang":107,"currency":"THB"}}],"total":{"satang":107,"currency":"THB"},"payment_method":"CARD"}`},
 		route{method: "GET", path: "/api/usage", status: 200,
 			body: `{"interval":"DAY","as_of":"2026-11-02T00:00:00Z","from":"2026-11-01","to":"2026-11-02","timezone":"Asia/Bangkok","buckets":[{"start":"2026-11-01","checks":5,"charged":3,"free_not_found":2}],"totals":{"checks":5,"charged":3}}`,
@@ -165,6 +165,11 @@ func TestBillingUsageBanks(t *testing.T) {
 	}
 	if got := pk.Items[0].PriceTotal.Satang; got != 21293 {
 		t.Errorf("price_total = %d satang, want 21293", got)
+	}
+	// The recommended code names one of the packages in the same response, so
+	// a caller can match it without a second request.
+	if pk.RecommendedCode == nil || *pk.RecommendedCode != "P1" {
+		t.Errorf("recommended_code = %v, want \"P1\"", pk.RecommendedCode)
 	}
 	if got := pk.Items[0].PricePerCreditBaht; got != "1.990" {
 		t.Errorf("price_per_credit_baht = %q, want \"1.990\"", got)
@@ -411,5 +416,21 @@ func TestBanksWalletsFieldAbsent(t *testing.T) {
 	}
 	if len(wallets) != 0 {
 		t.Errorf("wallets = %+v, want none", wallets)
+	}
+}
+
+func TestPackagesRecommendedCodeIsNilWhenNoPackageIsMarked(t *testing.T) {
+	// null has two causes the document treats the same: no code is set, or the
+	// code set is not on sale. Either way no package is labelled.
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/billing/packages", status: 200,
+			body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":null,"items":[]}`},
+	))
+	pk, err := c.Billing.Packages.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pk.RecommendedCode != nil {
+		t.Errorf("recommended_code = %q, want nil", *pk.RecommendedCode)
 	}
 }
