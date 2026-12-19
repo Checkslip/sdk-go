@@ -223,16 +223,23 @@ func (s *AuditRequestsService) Get(ctx context.Context, requestID string, opts .
 
 // CreateEvidenceExportParams is the input of AuditService.CreateExport.
 type CreateEvidenceExportParams struct {
-	// FromDay and ToDay are UTC days, at most 31 days apart. Only closed
-	// days can be exported: not today, and yesterday only from 00:10 UTC.
+	// FromDay is the first UTC day of the range, included. It must be a
+	// closed day.
 	FromDay Date `json:"from_day"`
-	ToDay   Date `json:"to_day"`
+	// ToDay is the last UTC day of the range, included. It must be a closed
+	// day and not before FromDay. A range is at most 31 days, counting both
+	// FromDay and ToDay; for a longer period, request several files.
+	ToDay Date `json:"to_day"`
 	// Streams is what the file holds. Today the only choice is the account
 	// activity (AUDIT_EVENTS); you may leave it out.
 	Streams []Stream `json:"streams,omitempty"`
-	// StepUpProof is proof that you confirmed your password. Asking for an
-	// export through the Checkslip assistant means confirming your password
-	// first; asking with an API key or the web app sign-in does not need this.
+	// StepUpProof is sent only when the request comes through the Checkslip
+	// assistant: the proof you get after confirming your password (action
+	// AUDIT_EXPORT). Other requests do not need it, and it is ignored there.
+	//
+	// A proof works once and only for AUDIT_EXPORT: sending the same proof
+	// again, or a proof made for another action, answers 403
+	// STEP_UP_REQUIRED, and you confirm your password again.
 	StepUpProof *string `json:"step_up_proof,omitempty"`
 }
 
@@ -271,6 +278,9 @@ type EvidenceExport struct {
 // Create starts building an evidence file. It returns at once with
 // State QUEUED; poll GetExport until it is READY or FAILED. The call always
 // carries an Idempotency-Key, so a retry returns the same file.
+//
+// Only closed days can be exported: not today, and yesterday only from 10
+// minutes after midnight UTC, so schedule a nightly job after 00:10 UTC.
 func (s *AuditExportsService) Create(ctx context.Context, params *CreateEvidenceExportParams, opts ...RequestOption) (*EvidenceExport, error) {
 	if params == nil || params.FromDay.IsZero() || params.ToDay.IsZero() {
 		return nil, errors.New("checkslip: CreateEvidenceExportParams.FromDay and ToDay are required")
