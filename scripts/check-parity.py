@@ -44,16 +44,30 @@ ROOT = Path(__file__).resolve().parent.parent
 LANGS = ("rust", "php", "go", "js")
 
 # A field the document exposes with no customer-facing text of its own: no
-# description, no x-public. The four SDKs take their words from the document and
-# never invent them, so there is nothing to write a doc comment from, and
-# #![deny(missing_docs)] in the rust crate makes that a hard stop rather than a
-# style question. Each entry is an open ask to the room that owns the contract,
-# not a decision that the field does not matter.
-NO_PUBLIC_TEXT = {
-    # SlipExport.truncated_after is {checked_at, request_id} and carries no
-    # description in the published document (asked verify/pm 2 Dec 2026).
-    ("SlipExport", "truncated_after"),
-}
+# description, no Thai description. The four SDKs take their words from the
+# document and never invent them, so there is nothing to write a doc comment
+# from, and #![deny(missing_docs)] in the rust crate makes that a hard stop
+# rather than a style question. A waiver here is an open ask to the room that
+# owns the contract, not a decision that the field does not matter.
+#
+# This was a hand-kept set of one, ("SlipExport", "truncated_after"), added on
+# 2 Dec 2026 with the note "carries no description in the published document".
+# The contract answered that ask: the field now carries a full description and
+# an x-checkslip-th, telling a reader to show on screen where the export stops.
+# Nothing noticed, and the stale entry kept waiving a field that had stopped
+# qualifying. Reading the document decides it instead, so a waiver lapses by
+# itself the moment the text arrives.
+def has_public_text(schema: dict, doc: dict) -> bool:
+    """Whether the document gives this field words a doc comment can be written from."""
+    seen = 0
+    while "$ref" in schema and seen < 8:
+        ref = schema["$ref"].rsplit("/", 1)[-1]
+        schema = doc.get("components", {}).get("schemas", {}).get(ref, {})
+        seen += 1
+    if str(schema.get("description", "")).strip():
+        return True
+    thai = schema.get("x-checkslip-th") or {}
+    return bool(str(thai.get("description", "")).strip()) if isinstance(thai, dict) else False
 
 
 def load_check_models():
@@ -269,11 +283,16 @@ def repo_mode(doc: dict, repo: Path) -> int:
         for field in sorted(schema["properties"]):
             if field in CM.RETIRED:
                 continue
-            if (name, field) in NO_PUBLIC_TEXT:
-                waived.append(f"{name}.{field}")
-                continue
             if field not in known:
-                gaps.append(f"{name}.{field}")
+                # Only a field that would otherwise be reported can be waived.
+                # Checking the text first printed a waiver for every untexted
+                # field the models already read, which is noise about nothing:
+                # go reads verify.Problem.status, title, type and instance, and
+                # all four came out as waivers on the first run of this.
+                if has_public_text(schema["properties"][field], doc):
+                    gaps.append(f"{name}.{field}")
+                else:
+                    waived.append(f"{name}.{field}")
 
     for item in waived:
         print(f"waived · {item}: the document carries no customer-facing text for it")
@@ -363,11 +382,14 @@ def main() -> int:
             for field, spec in sorted(properties.items()):
                 if field in CM.RETIRED:
                     continue
-                if (name, field) in NO_PUBLIC_TEXT:
-                    waived.append(f"{name}.{field}")
-                    continue
                 if field not in known:
-                    gaps[lang].append(f"{name}.{field}")
+                    # Same order as repo_mode: a field is only waived when it
+                    # would otherwise be reported, and only because the
+                    # document gives a customer no words for it.
+                    if has_public_text(spec, doc):
+                        gaps[lang].append(f"{name}.{field}")
+                    else:
+                        waived.append(f"{name}.{field}")
 
     print(f"document: {len(schemas)} schemas a customer can meet · {counted} fields")
     print(f"operations: {len(operations)}")
