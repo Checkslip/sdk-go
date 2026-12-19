@@ -321,9 +321,23 @@ type SlipExport struct {
 	// export with Cursor set to ContinueCursor for the rest.
 	Truncated      bool    `json:"truncated,omitempty"`
 	ContinueCursor *string `json:"continue_cursor,omitempty"`
+	// TruncatedAfter is the last row written to the files (rows go newest
+	// first), so everything older than this row is not in them yet. Show on
+	// screen where this export stops, so whoever uses it knows there is more
+	// to come. It is set whenever Truncated is true.
+	TruncatedAfter *ExportLastRow `json:"truncated_after,omitempty"`
 	// ExpiresAt is when the parts are deleted.
 	ExpiresAt *time.Time   `json:"expires_at,omitempty"`
 	Parts     []ExportPart `json:"parts,omitempty"`
+}
+
+// ExportLastRow points at the row an export stopped after. It is what
+// SlipExport.TruncatedAfter holds.
+type ExportLastRow struct {
+	// CheckedAt is when that lookup was made.
+	CheckedAt time.Time `json:"checked_at"`
+	// RequestID is the lookup's id, which GET /api/slips/{request_id} takes.
+	RequestID string `json:"request_id"`
 }
 
 // ExportPart is one downloadable CSV file of an export.
