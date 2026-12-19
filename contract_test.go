@@ -518,3 +518,44 @@ func TestAnswerWithoutTheWalletFieldsStillDecodes(t *testing.T) {
 		t.Errorf("a bank slip still has its bank; got %q", s.Sender.Bank.Code)
 	}
 }
+
+// A discount code that takes a fixed amount off carries no percent
+// (contracts/billing 0.82.0, live 2026-12-19). Percent is a pointer so that
+// case decodes to nil rather than to the zero value: reporting "0% off" on a
+// money field is worse than reporting nothing at all. Code is set for a code
+// and absent for a campaign discount.
+func TestAFixedAmountDiscountCodeDecodesWithoutAPercent(t *testing.T) {
+	const campaign = `{"id":"3f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",` +
+		`"percent":10,"amount":{"satang":10000,"currency":"THB"}}`
+	const fixedAmountCode = `{"id":"3f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",` +
+		`"code":"EXAMPLE200","amount":{"satang":20000,"currency":"THB"}}`
+
+	var withPercent Discount
+	if err := json.Unmarshal([]byte(campaign), &withPercent); err != nil {
+		t.Fatalf("a campaign discount must decode: %v", err)
+	}
+	if withPercent.Percent == nil {
+		t.Fatal("Percent = nil, want 10: a campaign discount sends a percent")
+	}
+	if *withPercent.Percent != 10 {
+		t.Errorf("Percent = %d, want 10", *withPercent.Percent)
+	}
+	if withPercent.Code != nil {
+		t.Errorf("Code = %q, want absent for a campaign discount", *withPercent.Code)
+	}
+
+	var code Discount
+	if err := json.Unmarshal([]byte(fixedAmountCode), &code); err != nil {
+		t.Fatalf("a fixed-amount discount code must decode without a percent: %v", err)
+	}
+	// The whole point of the pointer: absent must not read as 0% off.
+	if code.Percent != nil {
+		t.Errorf("Percent = %d, want absent when the code takes a fixed amount off", *code.Percent)
+	}
+	if code.Code == nil || *code.Code != "EXAMPLE200" {
+		t.Errorf("Code = %v, want EXAMPLE200", code.Code)
+	}
+	if code.Amount.Satang != 20000 {
+		t.Errorf("Amount.Satang = %d, want 20000", code.Amount.Satang)
+	}
+}
