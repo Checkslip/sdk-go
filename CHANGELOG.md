@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.14.0](https://github.com/Checkslip/sdk-go/compare/v0.13.0...v0.14.0) (2026-12-19)
+
+
+### Features
+
+* read recommended_code on the package list ([f9f3e70](https://github.com/Checkslip/sdk-go/commit/f9f3e7043ba3e06b04946d697b065f14a5d6e2c3))
+
 ## [0.13.0](https://github.com/Checkslip/sdk-go/compare/v0.12.0...v0.13.0) (2026-12-03)
 
 
