@@ -4,6 +4,14 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.16.1](https://github.com/Checkslip/sdk-go/compare/v0.16.0...v0.16.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **audit:** give the export states one wording in each language ([55cd0fb](https://github.com/Checkslip/sdk-go/commit/55cd0fb95ab21a75e0731205b1c0586e7db757d4))
+* **audit:** the document's words for every evidence export field ([192a9a3](https://github.com/Checkslip/sdk-go/commit/192a9a3bc574b1745644fe1bd811eb7b678f9cad))
+
 ## [0.16.0](https://github.com/Checkslip/sdk-go/compare/v0.15.0...v0.16.0) (2026-12-19)
 
 
