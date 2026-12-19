@@ -330,7 +330,6 @@ const (
 	ExportRunning ExportState = "RUNNING"
 	ExportReady   ExportState = "READY"
 	ExportFailed  ExportState = "FAILED"
-	// ExportExpired means the file was deleted.
 	ExportExpired ExportState = "EXPIRED"
 )
 
