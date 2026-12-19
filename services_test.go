@@ -297,9 +297,14 @@ func TestWebhookEndpointsAndDeliveries(t *testing.T) {
 // hiddenFields left the Checkslip API. The published OpenAPI document is the arbiter
 // of what the SDK exposes, so this is what it dropped. latency_ms, upstream_ms and checked_elsewhere are still in
 // the contract and the SDK carries them, so they are deliberately absent here.
+//
+// assurance is the one that never arrived rather than left: customer routes
+// answer an audit event from an allow-list, so actor.assurance has never been
+// part of an answer a customer can read. AuditActor is reached through
+// AuditEventRecord.Actor, which the walk below recurses into.
 var hiddenFields = []string{
 	"recorded_by", "chain", "trace_id", "build", "source_domain",
-	"redactions", "causation_id",
+	"redactions", "causation_id", "assurance",
 }
 
 func TestNoHiddenFields(t *testing.T) {
