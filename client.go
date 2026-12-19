@@ -210,7 +210,8 @@ type requestConfig struct {
 
 // WithIdempotencyKey sends the Idempotency-Key header with this call. A call
 // sent again with the same key returns the first result and is not processed
-// twice; a lookup is never charged twice.
+// twice; a lookup is never charged twice. A credit refusal (402) is not kept,
+// so once the account has credit again, retry with the same key.
 //
 // Methods that need a key generate a random one when you do not pass one.
 // Pass your own, for example derived from your order ID, when you may resend

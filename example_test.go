@@ -94,7 +94,8 @@ func ExampleSlipsService_Lookup_image() {
 func ExampleWithIdempotencyKey() {
 	client := checkslip.NewClient(os.Getenv("CHECKSLIP_API_KEY"))
 	// A key tied to your order lets you resend after a crash and get the
-	// first answer back, with no second charge.
+	// first answer back, with no second charge. A credit refusal (402) is not
+	// kept, so once the account has credit again, retry with the same key.
 	res, err := client.Slips.Lookup(context.Background(),
 		&checkslip.LookupParams{QR: "..."},
 		checkslip.WithIdempotencyKey("order-1001-slip-1"),

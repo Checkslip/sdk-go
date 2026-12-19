@@ -46,7 +46,8 @@
 // Slips.Lookup and every call the API requires a key for send an
 // Idempotency-Key. The client generates a random one unless you pass
 // WithIdempotencyKey. A request sent again with the same key returns the
-// first result, and a lookup is never charged twice.
+// first result, and a lookup is never charged twice. A credit refusal (402)
+// is not kept, so once the account has credit again, retry with the same key.
 //
 // # Pagination
 //
