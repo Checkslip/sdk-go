@@ -119,7 +119,8 @@ type Error struct {
 	RetryAfter time.Duration
 	// IdempotencyKey is the key the failed request carried, if any. Send
 	// the request again with the same key (WithIdempotencyKey) to get the
-	// first result instead of a second one.
+	// first result instead of a second one. A credit refusal (402) is not
+	// kept, so once the account has credit again, retry with the same key.
 	IdempotencyKey string
 	// Fields lists the request fields that failed validation.
 	Fields []FieldError
