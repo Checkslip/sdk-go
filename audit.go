@@ -230,9 +230,8 @@ type CreateEvidenceExportParams struct {
 	// Streams picks request records, activity or both. Empty means both.
 	Streams []Stream `json:"streams,omitempty"`
 	// StepUpProof is proof that you confirmed your password. Asking for an
-	// export through the Checkslip assistant means confirming it first; an
-	// export asked for with an API key or the web app sign-in does not need
-	// this.
+	// export through the Checkslip assistant means confirming your password
+	// first; asking with an API key or the web app sign-in does not need this.
 	StepUpProof *string `json:"step_up_proof,omitempty"`
 }
 
