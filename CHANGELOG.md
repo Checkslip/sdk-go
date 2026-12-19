@@ -4,6 +4,69 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.14.1](https://github.com/Checkslip/sdk-go/compare/v0.14.0...v0.14.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* say that a credit refusal is not kept for the idempotency key ([d10dc4e](https://github.com/Checkslip/sdk-go/commit/d10dc4e640268a9192580f229ac6baf29e88a361))
+
+## [0.14.0](https://github.com/Checkslip/sdk-go/compare/v0.13.0...v0.14.0) (2026-12-19)
+
+
+### Features
+
+* read recommended_code on the package list ([f9f3e70](https://github.com/Checkslip/sdk-go/commit/f9f3e7043ba3e06b04946d697b065f14a5d6e2c3))
+
+## [0.13.0](https://github.com/Checkslip/sdk-go/compare/v0.12.0...v0.13.0) (2026-12-03)
+
+
+### Features
+
+* read the supported wallets from the banks list ([252485a](https://github.com/Checkslip/sdk-go/commit/252485a21d2f2d65f188b565434075cf7f32a7b0))
+
+
+### Bug Fixes
+
+* say the name is nil per script, not per slip ([cb75ce1](https://github.com/Checkslip/sdk-go/commit/cb75ce11f3e688867d6605e3d0e9e54b980c922e))
+
+
+### Documentation
+
+* when `Kind` is `WALLET`, `AccountMasked` is the wallet's phone number with digits hidden, for example 087-xxx-7711, not an account number, so do not label it to your users as one
+
+## [0.12.0](https://github.com/Checkslip/sdk-go/compare/v0.11.1...v0.12.0) (2026-12-03)
+
+
+### Features
+
+* read the English description of a webhook event type ([27c09d8](https://github.com/Checkslip/sdk-go/commit/27c09d8d9e090a289bf23518a219d5c51e4d8b93))
+
+
+### Bug Fixes
+
+* say how far the names in a FOUND row go ([77c6e83](https://github.com/Checkslip/sdk-go/commit/77c6e83c31b36fe44fca5e50b693a24632fe3170))
+
+## [0.11.1](https://github.com/Checkslip/sdk-go/compare/v0.11.0...v0.11.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* do not tell a Thai reader the transfer will show up later ([66580ee](https://github.com/Checkslip/sdk-go/commit/66580ee322f3614e8b14cbc54d31459d7409ecb1))
+* finish a Thai sentence that had been only half changed ([49bccdb](https://github.com/Checkslip/sdk-go/commit/49bccdbad6f3797de155a90151e0a5e3b6b2631c))
+* give the lookup one Thai name, and both reasons for a 503 ([ad1a8bb](https://github.com/Checkslip/sdk-go/commit/ad1a8bb5e9620c160e4328b26ef84ca4e804a7a8))
+* name both reasons a lookup can answer 503 ([84329dd](https://github.com/Checkslip/sdk-go/commit/84329dd1ab72f1408cdc4957a488922da3ef70f6))
+* use the API's own Thai word for a lookup in the Thai docs ([765513e](https://github.com/Checkslip/sdk-go/commit/765513e0c617c6759694788332fc3ff96763b29a))
+* OutcomeUnavailable doc names the source, matching rust and php ([402c3ee](https://github.com/Checkslip/sdk-go/commit/402c3ee81bfda9dfb606bc19956ac801cf53cfbe))
+* say an unknown outcome is not a payment, and name the source ([584b756](https://github.com/Checkslip/sdk-go/commit/584b756eba834fd4d08178cc8938b4f09bdcfdb8))
+* say both outcome sets are open, and why one is wider ([dee7b7b](https://github.com/Checkslip/sdk-go/commit/dee7b7b57120eae72f13fa79a909c8166cbe3744))
+* say that kind is always sent ([947ce91](https://github.com/Checkslip/sdk-go/commit/947ce91ad061dab4e1e9308bd3763513efd03b45))
+* say the source in the docs, and finish the 503 reason list ([1474643](https://github.com/Checkslip/sdk-go/commit/1474643939557bc019eb9c5f8a80ba64af585749))
+* say the source in the file an assistant answers from ([eeaf686](https://github.com/Checkslip/sdk-go/commit/eeaf68696e5d67ea82146df4b38ce2c1b1c22db9))
+* say the source wherever a wallet can answer, in both languages ([e0eaa99](https://github.com/Checkslip/sdk-go/commit/e0eaa9963d37a2af317b913a3e4b9637953bc223))
+* scope the NOT_SEEN wording to a bank slip ([6ef407a](https://github.com/Checkslip/sdk-go/commit/6ef407a8d96d81851fc01f9d62b6c3f2ea11ee4f))
+* send each README to the docs in its own language ([1cd85f7](https://github.com/Checkslip/sdk-go/commit/1cd85f7067aa4c193a3dbd2bf35f40206e1b4603))
+
 ## [0.11.0](https://github.com/Checkslip/sdk-go/compare/v0.10.1...v0.11.0) (2026-12-02)
 
 

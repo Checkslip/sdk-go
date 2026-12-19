@@ -111,17 +111,27 @@ type Party struct {
 	// Wallet is this side's wallet, set only when Kind is WALLET. It is nil
 	// for a bank account.
 	Wallet *Wallet `json:"wallet,omitempty"`
-	// NameTH and NameEN are the names the bank holds, often shortened by
-	// the bank. Either may be nil.
+	// NameTH is the name in Thai as the source returned it, usually
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameTH *string `json:"name_th"`
+	// NameEN is the name in English as the source returned it, usually
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the account as the source shows them. It
-	// can be nil when the bank sends no number, or when the data was erased
-	// (see Slip.NamesErased). Different accounts can share the same last 4
-	// digits, so do not use it on its own to identify an account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the account
+	// as the bank shows them; nil when the bank sends no number. When kind is
+	// WALLET, it is the last 4 digits of the wallet's phone number; nil when
+	// the source sends no number. These digits are the last 4 of a phone
+	// number, not of an account number, so do not label them to your users as
+	// an account number. For any other kind (a word your code does not know),
+	// do not read it as an account number or a phone number.
 	//
-	// When kind is WALLET, it is the last 4 digits of the wallet's phone
-	// number.
+	// It can also be nil when the data was erased (see Slip.NamesErased).
+	// Different accounts can share the same last 4 digits, so do not use it on
+	// its own to identify an account.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
@@ -139,7 +149,8 @@ type Party struct {
 	// you see are the ones its source shows, and we never add one. It is nil
 	// when the source sends no number, or sends one that is not a 10-digit
 	// phone number, because we never guess the missing digits. Read it only
-	// when it is present.
+	// when it is present. For any other kind (a word your code does not know),
+	// do not read it as an account number or a phone number.
 	AccountMasked *string `json:"account_masked"`
 }
 
@@ -153,17 +164,28 @@ type Receiver struct {
 	// Wallet is the receiver's wallet, set only when Kind is WALLET. It is
 	// nil for every other kind.
 	Wallet *Wallet `json:"wallet,omitempty"`
+	// NameTH is the name in Thai as the source returned it, usually
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameTH *string `json:"name_th"`
+	// NameEN is the name in English as the source returned it, usually
+	// shortened. It is nil when the source sends no name in that script, when
+	// the names were erased (see Slip.NamesErased), and always when Kind is
+	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account is the last 4 digits of the receiver's account as the source shows
-	// them. It can be nil when the bank sends no number, when kind is neither
-	// BANK_ACCOUNT nor WALLET because the destination is not an account, or
-	// when the data was erased (see Slip.NamesErased). Different accounts can
-	// share the same last 4 digits, so do not use it on its own to identify an
-	// account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the
+	// receiver's account as the bank shows them; nil when the bank sends no
+	// number. When kind is WALLET, it is the last 4 digits of the wallet's
+	// phone number; nil when the source sends no number. These digits are the
+	// last 4 of a phone number, not of an account number, so do not label them
+	// to your users as an account number. For any other kind (BILL_PAYMENT,
+	// NOT_BANK_ACCOUNT, or a word your code does not know) it is always nil,
+	// because the destination is not an account.
 	//
-	// When kind is WALLET, it is the last 4 digits of the wallet's phone
-	// number.
+	// It can also be nil when the data was erased (see Slip.NamesErased).
+	// Different accounts can share the same last 4 digits, so do not use it on
+	// its own to identify an account.
 	Account *string `json:"account"`
 	// AccountMasked is the account number with most digits hidden, in a fixed
 	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
@@ -172,9 +194,10 @@ type Receiver struct {
 	// number. Which digits, and how many, depends on the account holder's
 	// bank, because each bank hides different digits, for example
 	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
-	// value. It can be nil when the bank shows no digit, when kind is neither
-	// BANK_ACCOUNT nor WALLET, or when the data was erased (see
-	// Slip.NamesErased). Do not use it on its own to identify an account.
+	// value. It can be nil when the bank shows no digit, or when the data was
+	// erased (see Slip.NamesErased), and it is always nil when kind is neither
+	// BANK_ACCOUNT nor WALLET, because the destination is not an account. Do
+	// not use it on its own to identify an account.
 	//
 	// When kind is WALLET, this is the wallet's phone number with digits
 	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
@@ -256,13 +279,18 @@ type DuplicateOf struct {
 
 // SlipCheck is the answer to Slips.Lookup.
 //
-// The API returns what the sending bank holds. Whether the payment is
-// acceptable for your order is your decision: compare at least Amount,
-// Receiver and TransferredAt with what you expected.
+// Checkslip returns what the source that issued the slip holds. Whether the
+// payment is acceptable for your order is your decision: compare at least
+// Amount, Receiver and TransferredAt with what you expected.
 type SlipCheck struct {
 	// RequestID identifies this lookup. Read it again with Slips.Get.
 	RequestID string `json:"request_id"`
-	// Outcome is FOUND, NOT_FOUND or DUPLICATE.
+	// Outcome is this answer's result: FOUND, NOT_FOUND or DUPLICATE.
+	// Other outcomes arrive as errors rather than as an answer, and PENDING
+	// is reserved but not returned. The set is open: the API can add an
+	// answer word at any time, so treat a value your code does not know as
+	// not FOUND rather than accepting the payment. See the Outcome type for
+	// the full set.
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
 	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and
@@ -301,7 +329,10 @@ type SlipCheck struct {
 
 // SlipCheckRecord is one row of the lookup history.
 type SlipCheckRecord struct {
-	RequestID string    `json:"request_id"`
+	RequestID string `json:"request_id"`
+	// Outcome is the result this row recorded. History keeps every outcome,
+	// so this field can carry words an answer never returns, and the set is
+	// open. See the Outcome type.
 	Outcome   Outcome   `json:"outcome"`
 	CheckedAt time.Time `json:"checked_at"`
 	// Code is the lookup's code for people (CHK-XXXXX-XXXXX), to show and

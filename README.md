@@ -2,7 +2,7 @@
 
 [ภาษาไทย](README.th.md) · [API docs](https://checkslip.com/en/docs) · [API reference](https://checkslip.com/en/docs/reference) · [Go reference](https://pkg.go.dev/github.com/Checkslip/sdk-go)
 
-The official Go client for the [Checkslip](https://checkslip.com) API.
+The official Go client for Checkslip's [slip lookup API](https://checkslip.com).
 
 Checkslip looks up Thai transfer slips. You send the QR text printed on the slip, or a picture of the slip, and Checkslip asks the source for the transfer and returns that data. Checkslip reports what the source holds, as far as it shows it. Whether to accept the payment is up to you, so compare the amount, the receiver and the time with your order.
 
@@ -70,7 +70,7 @@ defer f.Close()
 res, err := client.Slips.Lookup(ctx, &checkslip.LookupParams{Image: f})
 ```
 
-A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the source does not show the transfer you get a 503 `UNAVAILABLE` error instead.
+A lookup is answered in one call, so `Lookup` does not return `OutcomePending` and `res.RetryAfter` is always zero. `RetryAfter` is deprecated and stays for callers that read it. When the source does not show the transfer, or does not give a usable answer, you get a 503 `UNAVAILABLE` error instead.
 
 ## What the client covers
 
@@ -124,7 +124,7 @@ A lookup the source does not settle comes back as a 503 with code `UNAVAILABLE`,
 
 | `Reason` | What it means | `Retry-After` |
 | --- | --- | --- |
-| `checkslip.ReasonNotSeen` | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
+| `checkslip.ReasonNotSeen` | For a bank slip, the bank does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
 | `checkslip.ReasonSourceDown` | No usable answer from the source. | 30 s |
 
 Handle an empty or unknown reason like `ReasonSourceDown`. An `UNAVAILABLE` that comes from a failure of ours carries no reason at all, and the API can add words this version of the client does not know.
@@ -143,7 +143,7 @@ The client does not wait out a `Retry-After` longer than 60 seconds or longer th
 
 ## Idempotency
 
-`Slips.Lookup` always sends an `Idempotency-Key`. So do the calls the API requires one for: creating an evidence file, recovering, rotating a secret, sending a test and redelivering webhooks. When you do not pass a key, the client makes a random one and reuses it on its own retries. A lookup sent again with the same key returns the first answer and is never charged twice.
+`Slips.Lookup` always sends an `Idempotency-Key`. So do the calls the API requires one for: creating an evidence file, recovering, rotating a secret, sending a test and redelivering webhooks. When you do not pass a key, the client makes a random one and reuses it on its own retries. A lookup sent again with the same key returns the first answer and is never charged twice. A credit refusal (402) is not kept, so once the account has credit again, retry with the same key.
 
 Pass your own key when your program may resend the same request after a restart, for example a key built from your order number:
 

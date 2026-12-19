@@ -68,7 +68,7 @@ func TestBillingUsageBanks(t *testing.T) {
 			}},
 		route{method: "GET", path: "/api/billing/orders/o1", status: 200, body: `{"id":"o1","code":"ORD-7K2M9-4PQR8","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"vat":{"satang":1302,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
 		route{method: "POST", path: "/api/billing/orders/o1/sync", status: 200, body: `{"id":"o1","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
-		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
+		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":"P1","items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
 		route{method: "GET", path: "/api/billing/receipts/rc1", status: 200, body: `{"id":"rc1","receipt_no":"RC-202611-0001","seller":{"name":"S"},"vat":{"rate_bp":700,"base":{"satang":100,"currency":"THB"},"amount":{"satang":7,"currency":"THB"}},"lines":[{"description":"d","quantity":1,"amount":{"satang":107,"currency":"THB"}}],"total":{"satang":107,"currency":"THB"},"payment_method":"CARD"}`},
 		route{method: "GET", path: "/api/usage", status: 200,
 			body: `{"interval":"DAY","as_of":"2026-11-02T00:00:00Z","from":"2026-11-01","to":"2026-11-02","timezone":"Asia/Bangkok","buckets":[{"start":"2026-11-01","checks":5,"charged":3,"free_not_found":2}],"totals":{"checks":5,"charged":3}}`,
@@ -166,6 +166,11 @@ func TestBillingUsageBanks(t *testing.T) {
 	if got := pk.Items[0].PriceTotal.Satang; got != 21293 {
 		t.Errorf("price_total = %d satang, want 21293", got)
 	}
+	// The recommended code names one of the packages in the same response, so
+	// a caller can match it without a second request.
+	if pk.RecommendedCode == nil || *pk.RecommendedCode != "P1" {
+		t.Errorf("recommended_code = %v, want \"P1\"", pk.RecommendedCode)
+	}
 	if got := pk.Items[0].PricePerCreditBaht; got != "1.990" {
 		t.Errorf("price_per_credit_baht = %q, want \"1.990\"", got)
 	}
@@ -225,7 +230,7 @@ func TestWebhookEndpointsAndDeliveries(t *testing.T) {
 					t.Errorf("deliveries query %v", r.URL.Query())
 				}
 			}},
-		route{method: "GET", path: "/api/webhooks/event-types", status: 200, body: `{"items":[{"type":"slip.checked","description":"d","subscribable":true}]}`},
+		route{method: "GET", path: "/api/webhooks/event-types", status: 200, body: `{"items":[{"type":"slip.checked","description":"d","description_en":"d","subscribable":true}]}`},
 	))
 	ctx := context.Background()
 
@@ -363,5 +368,69 @@ func TestDeliveryCarriesTheLookupID(t *testing.T) {
 	}
 	if d.RequestID == nil || *d.RequestID != "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f" {
 		t.Errorf("request_id = %v", d.RequestID)
+	}
+}
+
+// The wallets the banks list carries, in both shapes the SDK can meet: the
+// field present, and the field absent. Absent is not hypothetical — the route
+// answered without it until the deploy that added it, and a self-hosted
+// service can be older than the library for a long time. It has to read as no
+// wallets rather than as an error, and nil is go's empty list.
+func TestBanksWallets(t *testing.T) {
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/banks", status: 200,
+			body: `{"items":[{"code":"KBANK","bot_code":"004","name_th":"กสิกรไทย","name_en":"Kasikornbank","supported_since":"2026-10-01","landing_page":true,"lookback_days":30}],"wallets":[{"code":"TRUEMONEY","name_th":"ทรูมันนี่ วอลเล็ท","name_en":"TrueMoney Wallet","supported_since":"2026-12-02","lookback_days":null}]}`},
+	))
+	ctx := context.Background()
+
+	wallets, err := c.Banks.Wallets(ctx)
+	if err != nil || len(wallets) != 1 {
+		t.Fatalf("wallets %+v %v", wallets, err)
+	}
+	w := wallets[0]
+	if w.Code != "TRUEMONEY" || w.NameEN != "TrueMoney Wallet" {
+		t.Errorf("wallet %+v", w)
+	}
+	if w.SupportedSince != (Date{2026, time.December, 2}) {
+		t.Errorf("supported_since %v", w.SupportedSince)
+	}
+	// null means nobody has measured it, which is not zero days.
+	if w.LookbackDays != nil {
+		t.Errorf("lookback_days = %v, want nil", *w.LookbackDays)
+	}
+	// The same answer still hands back the banks only.
+	banks, err := c.Banks.List(ctx)
+	if err != nil || len(banks) != 1 || banks[0].Code != "KBANK" {
+		t.Fatalf("banks %+v %v", banks, err)
+	}
+}
+
+func TestBanksWalletsFieldAbsent(t *testing.T) {
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/banks", status: 200,
+			body: `{"items":[{"code":"KBANK","bot_code":"004","name_th":"กสิกรไทย","name_en":"Kasikornbank","supported_since":"2026-10-01","landing_page":true,"lookback_days":30}]}`},
+	))
+	wallets, err := c.Banks.Wallets(context.Background())
+	if err != nil {
+		t.Fatalf("a banks answer without the wallets field must not be an error: %v", err)
+	}
+	if len(wallets) != 0 {
+		t.Errorf("wallets = %+v, want none", wallets)
+	}
+}
+
+func TestPackagesRecommendedCodeIsNilWhenNoPackageIsMarked(t *testing.T) {
+	// null has two causes the document treats the same: no code is set, or the
+	// code set is not on sale. Either way no package is labelled.
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/billing/packages", status: 200,
+			body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":null,"items":[]}`},
+	))
+	pk, err := c.Billing.Packages.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pk.RecommendedCode != nil {
+		t.Errorf("recommended_code = %q, want nil", *pk.RecommendedCode)
 	}
 }

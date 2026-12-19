@@ -75,7 +75,7 @@ type UnavailableReason string
 // Reasons a lookup can be UNAVAILABLE. The Retry-After the API sends differs
 // by reason.
 const (
-	// ReasonNotSeen means the banking system does not show this transfer at
+	// ReasonNotSeen means that, for a bank slip, the bank does not show this transfer at
 	// the time of the lookup. A transfer made moments ago may not be there
 	// yet.
 	ReasonNotSeen UnavailableReason = "NOT_SEEN"
@@ -100,7 +100,7 @@ type Error struct {
 	// Reason is only sent with a 503 UNAVAILABLE, and says why that lookup
 	// has not settled whether a matching transfer exists. It is empty on
 	// every other error, and on an UNAVAILABLE that comes from a failure of
-	// ours rather than of the banking system; handle an empty or unknown
+	// ours rather than of the source; handle an empty or unknown
 	// value like ReasonSourceDown.
 	Reason UnavailableReason
 	// Type is the problem type URI, a page that explains the error.
@@ -119,7 +119,8 @@ type Error struct {
 	RetryAfter time.Duration
 	// IdempotencyKey is the key the failed request carried, if any. Send
 	// the request again with the same key (WithIdempotencyKey) to get the
-	// first result instead of a second one.
+	// first result instead of a second one. A credit refusal (402) is not
+	// kept, so once the account has credit again, retry with the same key.
 	IdempotencyKey string
 	// Fields lists the request fields that failed validation.
 	Fields []FieldError

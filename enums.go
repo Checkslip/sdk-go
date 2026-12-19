@@ -32,13 +32,14 @@ const (
 	// and found it; DuplicateOf points at the check that first found it.
 	OutcomeDuplicate Outcome = "DUPLICATE"
 	// OutcomePending is not in use yet. A lookup is answered in one call, so
-	// when the source does not show the transfer the API answers with a 503
-	// UNAVAILABLE error and does not look again.
+	// when the source does not show the transfer, or does not give a usable
+	// answer, the API answers with a 503 UNAVAILABLE error and does not look
+	// again.
 	//
 	// The value stays in the type, so existing code still compiles.
 	OutcomePending Outcome = "PENDING"
-	// OutcomeUnavailable means there is no definite answer from the banking
-	// system right now. No credit is used.
+	// OutcomeUnavailable means there is no definite answer from the source
+	// right now. No credit is used.
 	OutcomeUnavailable Outcome = "UNAVAILABLE"
 	// OutcomeInvalidQR means the QR text could not be read as a slip QR.
 	OutcomeInvalidQR Outcome = "INVALID_QR"

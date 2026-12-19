@@ -216,8 +216,10 @@ func (p *ListSlipsParams) filters(q query) {
 	q.time("to", p.To)
 }
 
-// List returns one page of the lookup history, newest first. FOUND rows
-// carry the payer and payee names with masked account numbers.
+// List returns one page of the lookup history, newest first.
+//
+// FOUND rows carry the payer and payee names with masked account numbers,
+// as far as the source shows them.
 func (s *SlipsService) List(ctx context.Context, params *ListSlipsParams, opts ...RequestOption) (*Page[SlipCheckRecord], error) {
 	var out Page[SlipCheckRecord]
 	if _, err := s.c.doJSON(ctx, getReq("/api/slips", params.query().values(), opts), &out); err != nil {
