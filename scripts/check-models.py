@@ -244,6 +244,26 @@ def go_models(repo: Path) -> dict[str, tuple[set, set]]:
     for struct in re.finditer(r"type (\w+) struct \{(.*?)\n\}", source, re.S):
         name, body = struct.group(1), struct.group(2)
         known = set(re.findall(r'json:"([a-z0-9_]+)', body))
+        # A field tagged json:"-" is not absent, it is written by hand. go uses
+        # that for the tri-state params the document writes as nullable: a
+        # description that can be set or cleared, an until that may be left
+        # open. Reading the tags alone made UpdateEndpointParams.description
+        # and RecoverParams.until look missing when both are implemented and
+        # more carefully than elsewhere, which this gate then reported as
+        # fields the document promises and no model reads (measured 19 Dec
+        # 2026, two false positives out of three findings).
+        #
+        # What the marshaller writes is read rather than guessed from the Go
+        # field name: the body of the type's own MarshalJSON is the only place
+        # that says which key each hand-written field becomes.
+        if re.search(r'json:"-"', body):
+            marshal = re.search(
+                r"func \([a-z_]+ \*?" + re.escape(name) + r"\) MarshalJSON\(\)(.*?)\n\}",
+                source,
+                re.S,
+            )
+            if marshal:
+                known |= set(re.findall(r'"([a-z0-9_]+)"', marshal.group(1)))
         if known:
             out[name] = (set(), known)
     return out
