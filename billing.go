@@ -261,18 +261,22 @@ func (s *BillingLedgerService) ListAll(ctx context.Context, params *LedgerParams
 	})
 }
 
-// Discount is a campaign discount taken off an order.
+// Discount is a campaign discount or discount code taken off an order.
 //
 // The discount is fixed when the order is made, so a later change to the
-// campaign does not move it.
+// campaign or the code does not move it.
 //
 // Do not take it off Amount again: Amount is what the order asks for.
 type Discount struct {
-	// ID is the discount's id, as the API sends it.
+	// ID is the id of the campaign discount or discount code this order
+	// used. Orders that used the same discount carry the same id.
 	ID string `json:"id"`
-	// Percent is what share of the price on sale at that time the discount
-	// took off.
-	Percent int `json:"percent"`
+	// Code is the discount code this order used, in upper case. It is nil
+	// when the discount is a campaign discount.
+	Code *string `json:"code,omitempty"`
+	// Percent is the percent taken off the price on sale when the order was
+	// made. It is nil when the discount is a code of a fixed amount.
+	Percent *int `json:"percent,omitempty"`
 	// Amount is how much less than the price on sale at that time the order
 	// asks for.
 	Amount Money `json:"amount"`
@@ -295,11 +299,12 @@ type Order struct {
 	// Amount is what the order asks for. It is nil when the order carries no
 	// VAT.
 	VAT *Money `json:"vat,omitempty"`
-	// Discount is the campaign discount already taken off Amount, fixed
-	// when the order was made. Discount.Amount is how much less than the
-	// price on sale at that time, and Discount.Percent is what share of
-	// that price it took off. Do not take it off Amount again: Amount is
-	// what the order asks for. It is nil when the order has no discount.
+	// Discount is the campaign discount or discount code already taken off
+	// Amount, fixed when the order was made. Discount.Amount is how much
+	// less than the price on sale at that time, and Discount.Percent is
+	// what share of that price it took off; a code of a fixed amount has no
+	// Percent. Do not take it off Amount again: Amount is what the order
+	// asks for. It is nil when the order has no discount.
 	Discount      *Discount     `json:"discount,omitempty"`
 	PaymentMethod PaymentMethod `json:"payment_method,omitempty"`
 	ReceiptID     *string       `json:"receipt_id,omitempty"`
