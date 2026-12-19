@@ -5,15 +5,20 @@ number by hand.
 
 ## Who commits
 
-Every commit in this repository is
-`M4h45amu7x <89692002+M4h45amu7x@users.noreply.github.com>`, as author and as
-committer. Never pass `-c user.name` or `-c user.email` to `git commit`, and
-never set `GIT_AUTHOR_*` or `GIT_COMMITTER_*` in the environment. The config
-here is already correct, and overriding it on the command line is what forced
-the history rewrite of 19 December 2026.
+Commits you make in this repository are authored and committed as
+`M4h45amu7x <89692002+M4h45amu7x@users.noreply.github.com>`. Never pass
+`-c user.name` or `-c user.email` to `git commit`, and never set `GIT_AUTHOR_*`
+or `GIT_COMMITTER_*`. The config here is already correct, and overriding it on
+the command line is the mistake this rule exists to prevent.
 
-A `pre-commit` hook in each clone refuses a commit whose resolved identity is
-anything else. It is deliberately not in CI, because other people commit here.
+Other names appear in the log and are expected. The owner's account also
+commits under a second display name on the same `89692002+M4h45amu7x` address,
+a merge made in GitHub's web interface is committed as
+`GitHub <noreply@github.com>`, and release-please commits as
+`github-actions[bot]`. Identity here is the address; the display name varies.
+
+The `pre-commit` hook that enforces the rule lives in a working clone, not in
+CI, because commits reach `main` by routes that never touch one.
 
 ## How it works
 
