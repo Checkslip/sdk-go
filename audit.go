@@ -227,8 +227,8 @@ type CreateEvidenceExportParams struct {
 	// days can be exported: not today, and yesterday only from 00:10 UTC.
 	FromDay Date `json:"from_day"`
 	ToDay   Date `json:"to_day"`
-	// Streams is what the file holds. An export takes only StreamAuditEvents;
-	// you may leave it out.
+	// Streams is what the file holds. Today the only choice is the account
+	// activity (AUDIT_EVENTS); you may leave it out.
 	Streams []Stream `json:"streams,omitempty"`
 	// StepUpProof is proof that you confirmed your password. Asking for an
 	// export through the Checkslip assistant means confirming your password
