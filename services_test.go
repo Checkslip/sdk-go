@@ -439,3 +439,50 @@ func TestPackagesRecommendedCodeIsNilWhenNoPackageIsMarked(t *testing.T) {
 		t.Errorf("recommended_code = %q, want nil", *pk.RecommendedCode)
 	}
 }
+
+// A step-up proof reaches the wire. The Checkslip assistant confirms a
+// password before it asks for an export and sends the proof with the request,
+// so the field has to be sent when it is set and left out when it is not:
+// a key present as null would look like a failed confirmation.
+func TestEvidenceExportSendsTheStepUpProof(t *testing.T) {
+	const ready = `{"export_id":"exp_1","status":"QUEUED","from_day":"2026-12-01","to_day":"2026-12-02",` +
+		`"streams":["AUDIT_EVENTS"],"created_at":"2026-12-03T00:00:00Z","created_by":{"type":"USER"}}`
+	proof := "proof-token"
+	for _, tc := range []struct {
+		name  string
+		proof *string
+		want  bool
+	}{
+		{"set", &proof, true},
+		{"not set", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var sent map[string]any
+			c, _ := newTestClient(t, routes(t, route{
+				method: "POST", path: "/api/audit/exports", status: 202, body: ready,
+				check: func(t *testing.T, _ *http.Request, b []byte) {
+					t.Helper()
+					if err := json.Unmarshal(b, &sent); err != nil {
+						t.Fatal(err)
+					}
+				},
+			}))
+			_, err := c.Audit.Exports.Create(context.Background(), &CreateEvidenceExportParams{
+				FromDay:     Date{Year: 2026, Month: 12, Day: 1},
+				ToDay:       Date{Year: 2026, Month: 12, Day: 2},
+				StepUpProof: tc.proof,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, ok := sent["step_up_proof"]
+			if tc.want {
+				if !ok || got != proof {
+					t.Errorf("step_up_proof = %v (present %v), want %q", got, ok, proof)
+				}
+			} else if ok {
+				t.Errorf("step_up_proof was sent as %v when it was not set", got)
+			}
+		})
+	}
+}
