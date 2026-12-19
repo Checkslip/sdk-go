@@ -397,3 +397,40 @@ func TestAuditRequestFiltersRepeatKeys(t *testing.T) {
 		}
 	}
 }
+
+// A truncated export says where it stopped. The document pairs the three:
+// truncated true always comes with truncated_after and continue_cursor, and a
+// reader is told to show on screen where the export stops. Before this the SDK
+// read two of the three and dropped the row the customer was meant to show.
+func TestTruncatedExportSaysWhereItStopped(t *testing.T) {
+	c, _ := newTestClient(t, routes(t,
+		route{method: "GET", path: "/api/slips/exports/e-cut", status: 200, body: `{"export_id":"e-cut",
+"state":"READY","created_at":"2026-11-01T00:00:00Z","request":{"columns":["request_id"]},
+"truncated":true,"continue_cursor":"cur_2",
+"truncated_after":{"checked_at":"2026-10-31T09:15:00Z","request_id":"0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f"}}`},
+		route{method: "GET", path: "/api/slips/exports/e-whole", status: 200, body: `{"export_id":"e-whole",
+"state":"READY","created_at":"2026-11-01T00:00:00Z","request":{"columns":["request_id"]}}`},
+	))
+
+	cut, err := c.Slips.Exports.Get(context.Background(), "e-cut")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cut.Truncated || cut.TruncatedAfter == nil {
+		t.Fatalf("truncated = %v, truncated_after = %v", cut.Truncated, cut.TruncatedAfter)
+	}
+	if got := cut.TruncatedAfter.RequestID; got != "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f" {
+		t.Errorf("request_id = %q", got)
+	}
+	if got := cut.TruncatedAfter.CheckedAt.UTC().Format(time.RFC3339); got != "2026-10-31T09:15:00Z" {
+		t.Errorf("checked_at = %q", got)
+	}
+
+	whole, err := c.Slips.Exports.Get(context.Background(), "e-whole")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if whole.TruncatedAfter != nil {
+		t.Errorf("an export that was not truncated carries %v", whole.TruncatedAfter)
+	}
+}
