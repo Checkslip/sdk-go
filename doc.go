@@ -1,4 +1,4 @@
-// Package checkslip is the official Go client for the Checkslip API
+// Package checkslip is the official Go SDK for the Checkslip API
 // (https://checkslip.com/docs).
 //
 // Checkslip looks up Thai transfer slips. Send the QR text on the slip, or a
