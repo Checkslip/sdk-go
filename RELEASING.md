@@ -20,6 +20,32 @@ a merge made in GitHub's web interface is committed as
 The `pre-commit` hook that enforces the rule lives in a working clone, not in
 CI, because commits reach `main` by routes that never touch one.
 
+## What a release note carries
+
+A `BREAKING CHANGE:` footer is lifted into its own ⚠ heading in `CHANGELOG.md`,
+so it is text a customer reads. It carries what a reader acts on: what broke,
+whether it touches them, the exact error they will see, and the reassurance when
+most readers are unaffected.
+
+How the break was measured belongs in the pull request instead. Which project the
+measurement ran in, and the counter-probe behind it, are written for a reviewer:
+where a test ran does not change a reader's answer, and "counter-probe" is our
+review vocabulary, not theirs.
+
+The test is not "no evidence in a note" but "nothing a reader cannot act on",
+and it is applied clause by clause rather than note by note, because one
+sentence can hold both. A clause naming which call still behaves the old way is
+a counter-probe by shape, and a reader holding that call needs it. A clause
+saying the finding was measured rather than argued is methodology defending
+itself, and goes to the pull request.
+
+The copy inside a published package is frozen at that version and cannot be
+corrected. The GitHub release page can be: release-please publishes it from the
+same text, and `tools/sdk-gate/sdk-release-wording.py --apply` rewrites it, but
+editing a published release needs pm's approval every time. So part of a wrong
+note stays wrong for good and the rest costs an approval round, which is why it
+has to be right before it ships.
+
 ## How it works
 
 1. Every merge to `main` updates a release pull request, opened by
