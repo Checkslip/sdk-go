@@ -3,6 +3,18 @@
 Releases are driven by the commit messages on `main`. Nobody edits a version
 number by hand.
 
+## Who commits
+
+Every commit in this repository is
+`M4h45amu7x <89692002+M4h45amu7x@users.noreply.github.com>`, as author and as
+committer. Never pass `-c user.name` or `-c user.email` to `git commit`, and
+never set `GIT_AUTHOR_*` or `GIT_COMMITTER_*` in the environment. The config
+here is already correct, and overriding it on the command line is what forced
+the history rewrite of 19 December 2026.
+
+A `pre-commit` hook in each clone refuses a commit whose resolved identity is
+anything else. It is deliberately not in CI, because other people commit here.
+
 ## How it works
 
 1. Every merge to `main` updates a release pull request, opened by
