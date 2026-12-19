@@ -15,9 +15,7 @@ All notable changes to this module are listed here. The format follows
 
 ### Bug Fixes
 
-* **audit:** an export carries one stream, not two ([7ea5f86](https://github.com/Checkslip/sdk-go/commit/7ea5f8650cf8f77fda9938e6e1504f03f705f9cf))
-* **audit:** keep the document's sentence for the stream ([aae5875](https://github.com/Checkslip/sdk-go/commit/aae5875247f46f88edf4949f8ae5f79f7264747e))
-* **audit:** name the one stream a caller has to type ([f37f90e](https://github.com/Checkslip/sdk-go/commit/f37f90e6013262bd62cb22f29d7ad0e2a92e5b5b))
+* **audit:** an export carries one stream, not two, and the field now names the value you pass (AUDIT_EVENTS) ([7ea5f86](https://github.com/Checkslip/sdk-go/commit/7ea5f8650cf8f77fda9938e6e1504f03f705f9cf), [aae5875](https://github.com/Checkslip/sdk-go/commit/aae5875247f46f88edf4949f8ae5f79f7264747e))
 * **audit:** say which thing gets confirmed ([ddf630c](https://github.com/Checkslip/sdk-go/commit/ddf630c824eadbb9d1e279878daa6f664322fe07))
 * **audit:** the export range is 31 days counting both ends ([183ff00](https://github.com/Checkslip/sdk-go/commit/183ff0083bcd4682ee66ddf8a33e4866e097003c))
 
