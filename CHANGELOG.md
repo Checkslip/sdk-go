@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.16.2](https://github.com/Checkslip/sdk-go/compare/v0.16.1...v0.16.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* export fields stay nil for a FAILED file ([f98a88e](https://github.com/Checkslip/sdk-go/commit/f98a88e7f4b01df90354aa2f923d9f9a6c5af788))
+
 ## [0.16.1](https://github.com/Checkslip/sdk-go/compare/v0.16.0...v0.16.1) (2026-12-19)
 
 
