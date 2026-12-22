@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.16.3](https://github.com/Checkslip/sdk-go/compare/v0.16.2...v0.16.3) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* release 0.16.3 to carry the Thai anchor line ([841a78e](https://github.com/Checkslip/sdk-go/commit/841a78ef1d96bda0d079db8ae68f475a91d71439))
+
 ## [0.16.2](https://github.com/Checkslip/sdk-go/compare/v0.16.1...v0.16.2) (2026-12-19)
 
 
