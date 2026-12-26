@@ -121,36 +121,42 @@ type Party struct {
 	// the names were erased (see Slip.NamesErased), and always when Kind is
 	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the account
-	// as the bank shows them; nil when the bank sends no number. When kind is
-	// WALLET, it is the last 4 digits of the wallet's phone number; nil when
-	// the source sends no number. These digits are the last 4 of a phone
-	// number, not of an account number, so do not label them to your users as
-	// an account number. For any other kind (a word your code does not know),
-	// do not read it as an account number or a phone number.
-	//
-	// It can also be nil when the data was erased (see Slip.NamesErased).
-	// Different accounts can share the same last 4 digits, so do not use it on
-	// its own to identify an account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the account,
+	// given only when all 4 are visible. It is often nil, even for an ordinary
+	// bank account, because one or more of those digits are often hidden. To
+	// compare with an account number you know, use AccountMasked. When kind is
+	// WALLET, it is the last 4 digits of the wallet's phone number; it can be nil
+	// when the source sends no number. For any other kind (a word your code does
+	// not know), do not read it as an account number or a phone number. It can
+	// also be nil when the data was erased (see Slip.NamesErased). Different
+	// accounts can share the same last 4 digits, so do not use it on its own to
+	// identify an account. When kind is WALLET these digits are the last 4 of a
+	// phone number, not of an account number, so do not label them to your users
+	// as an account number.
 	Account *string `json:"account"`
-	// AccountMasked is the account number with most digits hidden, in a fixed
-	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
-	// account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are
-	// the ones the bank itself shows, in their real places in the account
-	// number. Which digits, and how many, depends on the account holder's
-	// bank, because each bank hides different digits, for example
-	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
-	// value. It can be nil when the bank shows no digit, or when the data was
-	// erased (see Slip.NamesErased). Do not use it on its own to identify an
-	// account.
+	// AccountMasked, when kind is BANK_ACCOUNT, is the account number with most
+	// digits hidden, in a fixed shape that follows the account's length:
+	// xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit
+	// one. The digits you see are the ones the bank itself shows, in their real
+	// places in the account number. Which digits you see, and how many, can
+	// differ from one transfer to the next, for example xxx-x-x1234-x or
+	// 12x-x-xx345-6, even for accounts at the same bank, so do not write code
+	// that expects a bank to always show the same digits. To compare it with an
+	// account number you know, remove the dashes from both, check that both have
+	// the same number of digits, skip every x, and compare the digits that are
+	// shown place by place. Compare the bank too. If this field is nil, there is
+	// no number to compare; it does not mean the numbers differ. The same
+	// transfer always gives the same value. It can be nil when the bank shows no
+	// digit, when the number we receive is not in the form of a 10-digit or
+	// 12-digit account, or when the data was erased (see Slip.NamesErased). Do
+	// not use it on its own to identify an account.
 	//
-	// When kind is WALLET, this is the wallet's phone number with digits
-	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
-	// you see are the ones its source shows, and we never add one. It is nil
-	// when the source sends no number, or sends one that is not a 10-digit
-	// phone number, because we never guess the missing digits. Read it only
-	// when it is present. For any other kind (a word your code does not know),
-	// do not read it as an account number or a phone number.
+	// When kind is WALLET, this is the wallet's phone number with digits hidden,
+	// in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are
+	// the ones its source shows, and we never add one. It is nil when the source
+	// sends no number, or sends one that is not a 10-digit phone number, because
+	// we never guess the missing digits. For any other kind (a word your code
+	// does not know), do not read it as an account number or a phone number.
 	AccountMasked *string `json:"account_masked"`
 }
 
@@ -174,37 +180,43 @@ type Receiver struct {
 	// the names were erased (see Slip.NamesErased), and always when Kind is
 	// WALLET, because a wallet slip carries no names.
 	NameEN *string `json:"name_en"`
-	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the
-	// receiver's account as the bank shows them; nil when the bank sends no
-	// number. When kind is WALLET, it is the last 4 digits of the wallet's
-	// phone number; nil when the source sends no number. These digits are the
-	// last 4 of a phone number, not of an account number, so do not label them
-	// to your users as an account number. For any other kind (BILL_PAYMENT,
-	// NOT_BANK_ACCOUNT, or a word your code does not know) it is always nil,
-	// because the destination is not an account.
-	//
-	// It can also be nil when the data was erased (see Slip.NamesErased).
-	// Different accounts can share the same last 4 digits, so do not use it on
-	// its own to identify an account.
+	// Account, when kind is BANK_ACCOUNT, is the last 4 digits of the receiver's
+	// account, given only when all 4 are visible. It is often nil, even for an
+	// ordinary bank account, because one or more of those digits are often
+	// hidden. To compare with an account number you know, use AccountMasked. When
+	// kind is WALLET, it is the last 4 digits of the wallet's phone number; it
+	// can be nil when the source sends no number. For any other kind
+	// (BILL_PAYMENT, NOT_BANK_ACCOUNT, or a word your code does not know) it is
+	// always nil, because the destination is not an account. It can also be nil
+	// when the data was erased (see Slip.NamesErased). Different accounts can
+	// share the same last 4 digits, so do not use it on its own to identify an
+	// account. When kind is WALLET these digits are the last 4 of a phone number,
+	// not of an account number, so do not label them to your users as an account
+	// number.
 	Account *string `json:"account"`
-	// AccountMasked is the account number with most digits hidden, in a fixed
-	// shape that follows the account's length: xxx-x-xxxxx-x for a 10-digit
-	// account and xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are
-	// the ones the bank itself shows, in their real places in the account
-	// number. Which digits, and how many, depends on the account holder's
-	// bank, because each bank hides different digits, for example
-	// xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always gives the same
-	// value. It can be nil when the bank shows no digit, or when the data was
-	// erased (see Slip.NamesErased), and it is always nil when kind is neither
-	// BANK_ACCOUNT nor WALLET, because the destination is not an account. Do
+	// AccountMasked, when kind is BANK_ACCOUNT, is the account number with most
+	// digits hidden, in a fixed shape that follows the account's length:
+	// xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit
+	// one. The digits you see are the ones the bank itself shows, in their real
+	// places in the account number. Which digits you see, and how many, can
+	// differ from one transfer to the next, for example xxx-x-x1234-x or
+	// 12x-x-xx345-6, even for accounts at the same bank, so do not write code
+	// that expects a bank to always show the same digits. To compare it with an
+	// account number you know, remove the dashes from both, check that both have
+	// the same number of digits, skip every x, and compare the digits that are
+	// shown place by place. Compare the bank too. If this field is nil, there is
+	// no number to compare; it does not mean the numbers differ. The same
+	// transfer always gives the same value. It can be nil when the bank shows no
+	// digit, when the number we receive is not in the form of a 10-digit or
+	// 12-digit account, or when the data was erased (see Slip.NamesErased). Do
 	// not use it on its own to identify an account.
 	//
-	// When kind is WALLET, this is the wallet's phone number with digits
-	// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
-	// you see are the ones its source shows, and we never add one. It is nil
-	// when the source sends no number, or sends one that is not a 10-digit
-	// phone number, because we never guess the missing digits. Read it only
-	// when it is present.
+	// When kind is WALLET, this is the wallet's phone number with digits hidden,
+	// in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits you see are
+	// the ones its source shows, and we never add one. It is nil when the source
+	// sends no number, or sends one that is not a 10-digit phone number, because
+	// we never guess the missing digits. For any other kind (BILL_PAYMENT,
+	// NOT_BANK_ACCOUNT, or a word your code does not know) it is always nil.
 	AccountMasked *string `json:"account_masked"`
 }
 
