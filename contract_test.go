@@ -560,3 +560,27 @@ func TestAFixedAmountDiscountCodeDecodesWithoutAPercent(t *testing.T) {
 		t.Errorf("Amount.Satang = %d, want 20000", code.Amount.Satang)
 	}
 }
+
+// The response may leave lot_id out, and an entry can have a lot while its
+// delta is 0: an expiry extension names the lot whose expiry moved.
+func TestCreditEntryLotID(t *testing.T) {
+	const tmpl = `{"id":"0193a1f0-0000-7000-8000-000000000001","delta":0,"balance_after":50,` +
+		`"reason":"EXPIRY_EXTENDED","created_at":"2026-12-28T00:00:00Z"%s}`
+	for name, tc := range map[string]struct{ field, want string }{
+		"absent": {"", ""},
+		"null":   {`,"lot_id":null`, ""},
+		"value":  {`,"lot_id":"lot-1"`, "lot-1"},
+	} {
+		var e CreditEntry
+		if err := json.Unmarshal([]byte(fmt.Sprintf(tmpl, tc.field)), &e); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		got := ""
+		if e.LotID != nil {
+			got = *e.LotID
+		}
+		if got != tc.want || (e.LotID == nil) != (tc.want == "") {
+			t.Errorf("%s: LotID = %v, want %q", name, e.LotID, tc.want)
+		}
+	}
+}

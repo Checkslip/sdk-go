@@ -202,11 +202,11 @@ type CreditEntry struct {
 	// code meets a value it does not know, treat it as no credit used
 	// rather than letting it break.
 	FreeReason FreeReason `json:"free_reason,omitempty"`
-	// LotID is the lot this entry added to or took from, the same as a
-	// CreditLot.ID in the balance's Lots. nil on entries that did not
-	// change credits (Delta 0), on entries from before lots existed, and on
-	// entries that changed several lots at once (such as an account
-	// deletion or restore).
+	// LotID is the lot this entry added to, took from or extended, the same
+	// as a CreditLot.ID in the balance's Lots. The response may leave this
+	// field out. nil on entries that changed no lot (such as a slip that used
+	// no credit), on entries from before lots existed, and on entries that
+	// changed several lots at once (such as an account deletion or restore).
 	LotID *string `json:"lot_id"`
 	// RefType and RefID point at what caused the change, such as an order
 	// or a lookup.
