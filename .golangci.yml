@@ -37,6 +37,11 @@ linters:
     rules:
       - path: _test\.go
         linters: [gosec, noctx, bodyclose]
+      # G101 reads the "Cred" in the CreditReason names as a credential. A
+      # nolint comment on the line would show on pkg.go.dev.
+      - path: ^enums\.go$
+        linters: [gosec]
+        text: G101
 
 formatters:
   enable:

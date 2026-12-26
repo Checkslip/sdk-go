@@ -367,6 +367,7 @@ func TestCreditReasonAccountRestoredAndUnknown(t *testing.T) {
 		want CreditReason
 	}{
 		{"ACCOUNT_RESTORED", CreditAccountRestored},
+		{"EXPIRY_EXTENDED", CreditExpiryExtended},
 		{"SOMETHING_ADDED_LATER", CreditReason("SOMETHING_ADDED_LATER")},
 	} {
 		var e CreditEntry
