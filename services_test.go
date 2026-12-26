@@ -68,7 +68,7 @@ func TestBillingUsageBanks(t *testing.T) {
 			}},
 		route{method: "GET", path: "/api/billing/orders/o1", status: 200, body: `{"id":"o1","code":"ORD-7K2M9-4PQR8","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"vat":{"satang":1302,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
 		route{method: "POST", path: "/api/billing/orders/o1/sync", status: 200, body: `{"id":"o1","status":"PAID","package_code":"P1","package_name_th":"x","credits":100,"amount":{"satang":19900,"currency":"THB"},"created_at":"2026-11-01T00:00:00Z"}`},
-		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":"P1","items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
+		route{method: "GET", path: "/api/billing/packages", status: 200, body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"buyer_address_required":true,"recommended_code":"P1","items":[{"code":"P1","credits":100,"price":{"satang":19900,"currency":"THB"},"price_total":{"satang":21293,"currency":"THB"},"price_per_credit":{"satang":199,"currency":"THB"},"price_per_credit_baht":"1.990"}]}`},
 		route{method: "GET", path: "/api/billing/receipts/rc1", status: 200, body: `{"id":"rc1","receipt_no":"RC-202611-0001","seller":{"name":"S"},"vat":{"rate_bp":700,"base":{"satang":100,"currency":"THB"},"amount":{"satang":7,"currency":"THB"}},"lines":[{"description":"d","quantity":1,"amount":{"satang":107,"currency":"THB"}}],"total":{"satang":107,"currency":"THB"},"payment_method":"CARD"}`},
 		route{method: "GET", path: "/api/usage", status: 200,
 			body: `{"interval":"DAY","as_of":"2026-11-02T00:00:00Z","from":"2026-11-01","to":"2026-11-02","timezone":"Asia/Bangkok","buckets":[{"start":"2026-11-01","checks":5,"charged":3,"free_not_found":2}],"totals":{"checks":5,"charged":3}}`,
@@ -160,6 +160,9 @@ func TestBillingUsageBanks(t *testing.T) {
 	}
 	// The VAT fields are read, not derived: a reader who multiplies or adds
 	// instead of reading them is the mistake these fields exist to prevent.
+	if !pk.BuyerAddressRequired {
+		t.Error("buyer_address_required = false, want true")
+	}
 	if pk.VATRateBP != 700 {
 		t.Errorf("vat_rate_bp = %d, want 700", pk.VATRateBP)
 	}
@@ -429,7 +432,7 @@ func TestPackagesRecommendedCodeIsNilWhenNoPackageIsMarked(t *testing.T) {
 	// code set is not on sale. Either way no package is labelled.
 	c, _ := newTestClient(t, routes(t,
 		route{method: "GET", path: "/api/billing/packages", status: 200,
-			body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"recommended_code":null,"items":[]}`},
+			body: `{"checkout_open":true,"prices_include_vat":true,"vat_rate_bp":700,"buyer_address_required":true,"recommended_code":null,"items":[]}`},
 	))
 	pk, err := c.Billing.Packages.List(context.Background())
 	if err != nil {
@@ -482,6 +485,28 @@ func TestEvidenceExportSendsTheStepUpProof(t *testing.T) {
 				}
 			} else if ok {
 				t.Errorf("step_up_proof was sent as %v when it was not set", got)
+			}
+		})
+	}
+}
+
+func TestPackageListBuyerAddressRequired(t *testing.T) {
+	for _, tc := range []struct {
+		name, field string
+		want        bool
+	}{
+		{"absent", "", false},
+		{"false", `"buyer_address_required":false,`, false},
+		{"true", `"buyer_address_required":true,`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got PackageList
+			body := `{"checkout_open":true,` + tc.field + `"items":[]}`
+			if err := json.Unmarshal([]byte(body), &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.BuyerAddressRequired != tc.want {
+				t.Errorf("BuyerAddressRequired = %v, want %v", got.BuyerAddressRequired, tc.want)
 			}
 		})
 	}

@@ -442,8 +442,14 @@ type PackageList struct {
 	// and 0 means no VAT applies to any package or order yet. Use it to show
 	// the rate and to tell whether VAT is in effect; read the amount to pay
 	// from each package's PriceTotal instead of computing VAT yourself.
-	VATRateBP int       `json:"vat_rate_bp"`
-	Items     []Package `json:"items"`
+	VATRateBP int `json:"vat_rate_bp"`
+	// BuyerAddressRequired is true when a purchase needs the buyer's address in
+	// the receipt details, for individuals and companies alike. When it is
+	// false, an individual does not need to give an address, but a company
+	// still does. It is also false when the response does not include this
+	// field.
+	BuyerAddressRequired bool      `json:"buyer_address_required"`
+	Items                []Package `json:"items"`
 	// RecommendedCode is the code of the package the shop marks as
 	// recommended, for an account that has no use yet; an account that has use
 	// is recommended the package fitting its own year instead. It is nil when
