@@ -47,7 +47,12 @@ func main() {
 	case checkslip.OutcomeFound:
 		fmt.Println("ยอดเงิน:", res.Slip.Amount)
 		fmt.Println("เวลาโอน:", res.Slip.TransferredAt)
-		fmt.Println("บัญชีผู้รับ:", *res.Slip.Receiver.Account)
+		// AccountMasked เห็นเฉพาะหลักที่ต้นทางแสดง หลักอื่นเป็น x และช่องนี้เป็น nil ได้
+		if masked := res.Slip.Receiver.AccountMasked; masked != nil {
+			fmt.Println("ผู้รับ:", *masked)
+		} else {
+			fmt.Println("ผู้รับ: ต้นทางไม่แสดงเลข")
+		}
 	case checkslip.OutcomeNotFound:
 		fmt.Println("ไม่มีรายการที่ตรงกับสลิปนี้ ณ เวลาที่ถาม")
 	case checkslip.OutcomeDuplicate:

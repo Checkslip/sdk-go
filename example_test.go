@@ -22,7 +22,7 @@ func fakeAPI() *httptest.Server {
 			fmt.Fprint(w, `{"request_id":"0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00",
 "slip":{"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:30+07:00","amount":{"satang":5000,"currency":"THB"},
 "sender":{"bank":{"code":"KKP","bot_code":"069","name_th":null,"name_en":"Kiatnakin Phatra Bank"},"name_th":null,"name_en":"MR. SOMCHAI J","account":"0439"},
-"receiver":{"kind":"BANK_ACCOUNT","bank":{"code":"GSB","bot_code":"030","name_th":null,"name_en":"Government Savings Bank"},"name_th":null,"name_en":"MISS SOMYING R","account":"9681"}}}`)
+"receiver":{"kind":"BANK_ACCOUNT","bank":{"code":"GSB","bot_code":"030","name_th":null,"name_en":"Government Savings Bank"},"name_th":null,"name_en":"MISS SOMYING R","account":null,"account_masked":"xxx-x-xx968-x"}}}`)
 		case "/api/billing/balance":
 			w.Header().Set("Content-Type", "application/problem+json")
 			w.Header().Set("X-Request-Id", "0192f3a4-7b1c-7d2e-8f30-4a5b6c7d8e9f")
@@ -67,11 +67,17 @@ func ExampleSlipsService_Lookup() {
 	case checkslip.OutcomeFound:
 		// The source returned the transfer. Compare it with your order
 		// before you accept the payment.
-		fmt.Println(res.Outcome, res.Slip.TransRef, res.Slip.Amount, *res.Slip.Receiver.Account)
+		fmt.Println(res.Outcome, res.Slip.TransRef, res.Slip.Amount)
+		// AccountMasked keeps the digits the source shows, and can be nil.
+		if masked := res.Slip.Receiver.AccountMasked; masked != nil {
+			fmt.Println("receiver:", *masked)
+		}
 	default:
 		fmt.Println(res.Outcome)
 	}
-	// Output: FOUND 630210534087 50.00 THB 9681
+	// Output:
+	// FOUND 630210534087 50.00 THB
+	// receiver: xxx-x-xx968-x
 }
 
 func ExampleSlipsService_Lookup_image() {
