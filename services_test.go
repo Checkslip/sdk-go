@@ -489,3 +489,25 @@ func TestEvidenceExportSendsTheStepUpProof(t *testing.T) {
 		})
 	}
 }
+
+func TestPackageListBuyerAddressRequired(t *testing.T) {
+	for _, tc := range []struct {
+		name, field string
+		want        bool
+	}{
+		{"absent", "", false},
+		{"false", `"buyer_address_required":false,`, false},
+		{"true", `"buyer_address_required":true,`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got PackageList
+			body := `{"checkout_open":true,` + tc.field + `"items":[]}`
+			if err := json.Unmarshal([]byte(body), &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.BuyerAddressRequired != tc.want {
+				t.Errorf("BuyerAddressRequired = %v, want %v", got.BuyerAddressRequired, tc.want)
+			}
+		})
+	}
+}
