@@ -260,6 +260,11 @@ const (
 	CreditCampaignGrant   CreditReason = "CAMPAIGN_GRANT"
 	CreditCampaignExpire  CreditReason = "CAMPAIGN_EXPIRE"
 	CreditCampaignReclaim CreditReason = "CAMPAIGN_RECLAIM"
+	// CreditExpiryExtended says our team moved the expiry of credits that did
+	// not come from a campaign to a later date. The number of credits did not
+	// change: Delta is 0. ExpiresAtAfter is the latest expiry among the
+	// account's remaining credits after the change.
+	CreditExpiryExtended CreditReason = "EXPIRY_EXTENDED"
 )
 
 // LotKind is the kind of a credit lot. New kinds may be added: show an
