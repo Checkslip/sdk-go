@@ -47,7 +47,7 @@ func main() {
 	case checkslip.OutcomeFound:
 		fmt.Println("ยอดเงิน:", res.Slip.Amount)
 		fmt.Println("เวลาโอน:", res.Slip.TransferredAt)
-		// AccountMasked มีเฉพาะหลักที่ต้นทางแสดง และเป็น nil ได้
+		// AccountMasked เห็นเฉพาะหลักที่ต้นทางแสดง หลักอื่นเป็น x และช่องนี้เป็น nil ได้
 		if masked := res.Slip.Receiver.AccountMasked; masked != nil {
 			fmt.Println("ผู้รับ:", *masked)
 		} else {
