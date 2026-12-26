@@ -49,7 +49,12 @@ func main() {
 	case checkslip.OutcomeFound:
 		fmt.Println("amount:", res.Slip.Amount)
 		fmt.Println("sent at:", res.Slip.TransferredAt)
-		fmt.Println("receiver account:", *res.Slip.Receiver.Account)
+		// AccountMasked keeps the digits the source shows, and can be nil.
+		if masked := res.Slip.Receiver.AccountMasked; masked != nil {
+			fmt.Println("receiver:", *masked)
+		} else {
+			fmt.Println("receiver: no number shown")
+		}
 	case checkslip.OutcomeNotFound:
 		fmt.Println("no transfer matching this slip at the time of the lookup")
 	case checkslip.OutcomeDuplicate:
