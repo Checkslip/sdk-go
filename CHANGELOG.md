@@ -4,6 +4,18 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.17.0](https://github.com/Checkslip/sdk-go/compare/v0.16.3...v0.17.0) (2026-12-26)
+
+
+### Features
+
+* PackageList.BuyerAddressRequired says whether individuals, not only companies, must give an address in the receipt details before a purchase ([6aebef4](https://github.com/Checkslip/sdk-go/commit/6aebef46971460a277d9d85940ad8be68ab6ce0b))
+
+
+### Bug Fixes
+
+* the quick start no longer panics when the receiver's account is nil; if you copied the old one, read AccountMasked and check it for nil ([b200c4b](https://github.com/Checkslip/sdk-go/commit/b200c4b8fdf7a6d6c2960f04b6956a7fa1af2611))
+
 ## [0.16.3](https://github.com/Checkslip/sdk-go/compare/v0.16.2...v0.16.3) (2026-12-21)
 
 
