@@ -4,6 +4,13 @@ All notable changes to this module are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org).
 
+## [0.18.0](https://github.com/Checkslip/sdk-go/compare/v0.17.0...v0.18.0) (2026-12-26)
+
+
+### Features
+
+* a credit entry's reason can say EXPIRY_EXTENDED, when our team moves the expiry of credits to a later date ([09b940d](https://github.com/Checkslip/sdk-go/commit/09b940d75d8edf44f9bbc26fee4177b19a3d7289))
+
 ## [0.17.0](https://github.com/Checkslip/sdk-go/compare/v0.16.3...v0.17.0) (2026-12-26)
 
 
